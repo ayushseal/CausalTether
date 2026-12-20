@@ -1,2 +1,4 @@
 stage,model,effort,remaining_quota,outcome
 Stage 1,gpt-6.2-sol,medium,"5h limit: 98% left (resets 8:50 AM); Weekly limit: 100% left (resets Dec 27)","Confirmed model (gpt-6.2-sol), reasoning effort (medium), and sandbox (workspace-write); saved day01-status.txt"
+Prompt 2A,gpt-6-astra,high,"5h limit: 79% left (resets 8:50 AM); Weekly limit: 97% left (resets Dec 27)","Created the Stage 2 plan, two scoped AGENTS.md files, and two Codex skills. Quota from the final recorded turn snapshot."
+Prompt 2B,gpt-6.2-sol,medium,"5h limit: 75% left (resets 8:50 AM); Weekly limit: 96% left (resets Dec 27)","Added the Stage 2 lifecycle note and 21 strict xfail acceptance stubs. Collection and Ruff passed. Quota from the final recorded turn snapshot."
