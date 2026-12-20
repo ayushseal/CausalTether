@@ -1,1 +1,2 @@
-
+stage,model,effort,remaining_quota,outcome
+Stage 1,gpt-6.2-sol,medium,"5h limit: 98% left (resets 8:50 AM); Weekly limit: 100% left (resets Dec 27)","Confirmed model (gpt-6.2-sol), reasoning effort (medium), and sandbox (workspace-write); saved day01-status.txt"
