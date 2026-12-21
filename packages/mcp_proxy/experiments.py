@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import multiprocessing
 import shutil
+import sys
 import time
 from dataclasses import dataclass
 from multiprocessing.connection import Connection
@@ -24,7 +25,10 @@ from .session import Session
 from .workbench import ScenarioInput
 
 if TYPE_CHECKING:
-    from multiprocessing.connection import PipeConnection
+    if sys.platform == "win32":
+        from multiprocessing.connection import PipeConnection
+    else:
+        from multiprocessing.connection import Connection as PipeConnection
 
 TTL_SECONDS = 300
 WORKER_TIMEOUT = 15
