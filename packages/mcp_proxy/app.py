@@ -4,7 +4,7 @@ import os
 import secrets
 import sqlite3
 import tempfile
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
 from typing import Literal
@@ -35,6 +35,8 @@ def create_app(
     directory: Path | None = None,
     operator_token: str | None = None,
     approval_token: str | None = None,
+    *,
+    observe_enforcement_ns: Callable[[int], None] | None = None,
 ) -> FastAPI:
     temporary = tempfile.TemporaryDirectory() if directory is None else None
     root = Path(temporary.name) if temporary else directory
@@ -83,7 +85,7 @@ def create_app(
 
     @app.post("/mcp")
     async def mcp(request: Request) -> JSONResponse:
-        boundary = Boundary(s)
+        boundary = Boundary(s, observe_enforcement_ns=observe_enforcement_ns)
         try:
             body = bytearray()
             async for chunk in request.stream():

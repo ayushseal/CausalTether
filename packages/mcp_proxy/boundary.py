@@ -2,7 +2,9 @@
 
 import base64
 import sqlite3
+from collections.abc import Callable
 from hashlib import sha256
+from time import perf_counter_ns
 
 from starlette.datastructures import Headers
 
@@ -53,8 +55,12 @@ def leaves(value: Json, pointer: str) -> dict[str, Json]:
 
 
 class Boundary:
-    def __init__(self, s: Session):
+    def __init__(
+        self, s: Session, *, observe_enforcement_ns: Callable[[int], None] | None = None
+    ):
         self.s = s
+        self._observe = observe_enforcement_ns
+        self._core_ns = 0
         self.authentication = auth()
         self.authorization = gates()
         self.identity: VerifiedIdentity | None = None
@@ -67,6 +73,7 @@ class Boundary:
     def finish(
         self, status: int, reason: str, result: Json = None
     ) -> tuple[int, dict[str, Json]]:
+        started = perf_counter_ns() if self._observe else 0
         event = self.s.audit(
             "AUTHORIZATION",
             reason,
@@ -78,6 +85,8 @@ class Boundary:
             manifest=self.manifest,
             lineage=self.lineage,
         )
+        if self._observe:
+            self._core_ns += perf_counter_ns() - started
         data: dict[str, Json] = {
             "verdict": event.verdict.model_dump(),
             "authorization_receipt": event.model_dump(),
@@ -151,6 +160,7 @@ class Boundary:
                 update={"passport_signature": "FAIL"}
             )
             return self.finish(401, "INVALID_PASSPORT")
+        started = perf_counter_ns() if self._observe else 0
         checked = verify_chain(
             chain,
             s.issuers,
@@ -159,6 +169,8 @@ class Boundary:
             resource=resource,
             amount=amount,
         )
+        if self._observe:
+            self._core_ns += perf_counter_ns() - started
         self.authentication = self.authentication.model_copy(
             update={
                 "passport_signature": checked.authentication.signature_valid,
@@ -198,13 +210,7 @@ class Boundary:
         )
         if not valid:
             return self.finish(401, "INVALID_WIRE_PROOF")
-        try:
-            with s.transaction() as db:
-                db.execute(
-                    "INSERT INTO consumed_nonces VALUES (?,?,?)",
-                    (leaf.tenant_id, leaf.passport_id, c.nonce),
-                )
-        except sqlite3.IntegrityError:
+        if not s.consume_nonce(leaf.tenant_id, leaf.passport_id, c.nonce):
             return self.finish(409, "NONCE_REPLAY")
         self.identity = checked.identity
         self.details["requested_vs_authorized"] = (
@@ -234,6 +240,7 @@ class Boundary:
         if not manifest_ok:
             return self.finish(403, "MANIFEST_MISMATCH")
         TOOLS[call.name].model_validate(call.arguments.model_dump())
+        started = perf_counter_ns() if self._observe else 0
         fields = leaves(call.arguments.model_dump(), "/arguments")
         bindings = {b.pointer: b.provenance_id for b in call.bindings}
         provenance_ok = fields.keys() == bindings.keys() and len(bindings) == len(
@@ -293,6 +300,8 @@ class Boundary:
                 bindings.get("/arguments/value/value")
                 == call.arguments.value.provenance_id
             )
+        if self._observe:
+            self._core_ns += perf_counter_ns() - started
         approval_ok = False
         if isinstance(call, PaymentCall):
             status, reason = s.approval_status(call, self.identity, self.digest)
@@ -330,7 +339,10 @@ class Boundary:
             else s.task.destination,
             confidentiality_ceiling=2 if isinstance(call, (ReadCall, WriteCall)) else 0,
         )
+        started = perf_counter_ns() if self._observe else 0
         allowed = s.policy.allows(self.identity, target, context)
+        if self._observe:
+            self._core_ns += perf_counter_ns() - started
         self.authorization = self.authorization.model_copy(
             update={"policy_decision": "PASS" if allowed else "FAIL"}
         )
@@ -364,17 +376,15 @@ class Boundary:
                 update={"manifest": "FAIL"}
             )
             return self.finish(403, "MANIFEST_MISMATCH")
-        with s.transaction() as db:
-            if (
-                isinstance(call, PaymentCall)
-                and db.execute(
-                    "UPDATE approvals SET status='USED' WHERE id=? AND status='APPROVED'",
-                    (call.approval_id,),
-                ).rowcount
-                != 1
-            ):
-                return self.finish(409, "APPROVAL_REPLAY")
+        if isinstance(call, PaymentCall):
+            with s.transaction() as db:
+                if not s.consume_approval(db, call.approval_id):
+                    return self.finish(409, "APPROVAL_REPLAY")
+                status, response = self.finish(200, "AUTHORIZED")
+        else:
             status, response = self.finish(200, "AUTHORIZED")
+        if self._observe:
+            self._observe(self._core_ns)
         data = response["result"]
         assert isinstance(data, dict)
         receipt = data["authorization_receipt"]

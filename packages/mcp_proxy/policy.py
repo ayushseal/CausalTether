@@ -39,15 +39,19 @@ class Policy:
         self.valid = False
         self.digest = "0" * 64
         try:
-            self._source = (
+            text = (
                 (DIRECTORY / "default_policies.cedar").read_text(encoding="utf8")
                 if source is None
                 else source
             )
-            self._schema = (DIRECTORY / "schema.cedarschema").read_text(encoding="utf8")
-            self.digest = sha256(self._source.encode()).hexdigest()
-            self.valid = bool(cedarpy.validate_policies(self._source, self._schema))
-        except (ValueError, RuntimeError, OSError):
+            self.digest = sha256(text.encode()).hexdigest()
+            self._schema = cedarpy.Schema.from_str(
+                (DIRECTORY / "schema.cedarschema").read_text(encoding="utf8")
+            )
+            if cedarpy.validate_policies(text, self._schema):
+                self._policies = cedarpy.PolicySet.from_str(text)
+                self.valid = True
+        except (ValueError, TypeError, RuntimeError, OSError):
             pass
 
     def allows(
@@ -69,7 +73,7 @@ class Policy:
                     "resource": target,
                     "context": context.model_dump(),
                 },
-                self._source,
+                self._policies,
                 [
                     {"uid": agent, "attrs": attrs, "parents": []},
                     {"uid": target, "attrs": resource.model_dump(), "parents": []},
