@@ -35,6 +35,7 @@ from .models import (
     LedgerReceipt,
     SignedCheckpoint,
     VerificationReport,
+    replay_step,
 )
 
 _SCHEMA = """
@@ -69,10 +70,15 @@ class Ledger:
         run_id: str,
         signer_key_id: str,
         signer: Ed25519PrivateKey,
+        *,
+        event_clock_ms: Callable[[], int] | None = None,
+        experiment_mode: bool = False,
     ) -> None:
         self._run_id = _ID.validate_python(run_id)
         self._signer = signer
         self._key = signer.public_key()
+        self._event_clock_ms = event_clock_ms
+        self._experiment_mode = experiment_mode
         self._public_key = ExportPublicKey(
             key_id=signer_key_id,
             algorithm="Ed25519",
@@ -206,9 +212,13 @@ class Ledger:
                 if head is None or head.data_version != version:
                     chain = self._scan()
                     head = _VerifiedHead(version, chain.count, chain.head)
-                event = LedgerEvent.model_validate(
-                    event_for_sequence(head.event_count + 1)
-                )
+                draft = event_for_sequence(head.event_count + 1)
+                fields = draft.model_dump()
+                if self._event_clock_ms is not None:
+                    fields["timestamp_ms"] = self._event_clock_ms()
+                if self._experiment_mode:
+                    fields["experiment_mode"] = True
+                event = LedgerEvent.model_validate(fields)
                 if event.run_id != self._run_id:
                     raise ValueError("Event run ID does not match this ledger")
                 if event.sequence != head.event_count + 1:
@@ -294,7 +304,9 @@ class Ledger:
             trusted_key="PASS",
         )
 
-    def export(self, destination: Path, *, exported_at: int) -> None:
+    def export(
+        self, destination: Path, *, exported_at: int, include_replay: bool = False
+    ) -> None:
         """Stream canonical JSON from a verified SQLite snapshot, then publish it."""
         if self._database is not None and destination.resolve() in {
             self._database,
@@ -338,7 +350,17 @@ class Ledger:
                             "verification_report": report.model_dump(),
                         }
                     )
-                    output.write(b"," + tail[1:])
+                    if include_replay:
+                        # Insert at its canonical position between format and public_key.
+                        prefix, rest = tail[1:].split(b',"public_key":', 1)
+                        output.write(b"," + prefix + b',"incident_replay":[')
+                        for index, (receipt, _) in enumerate(self._rows()):
+                            if index:
+                                output.write(b",")
+                            output.write(canonical_json(replay_step(receipt.event)))
+                        output.write(b'],"public_key":' + rest)
+                    else:
+                        output.write(b"," + tail[1:])
                     output.flush()
                     os.fsync(output.fileno())
             os.replace(temporary, destination)

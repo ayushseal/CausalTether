@@ -10,8 +10,10 @@ from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.background import BackgroundTask
 
 from packages.passport import DelegationChain, parse_json
@@ -19,16 +21,27 @@ from packages.passport.canonical import Json
 from packages.passport.models import FrozenModel
 
 from .boundary import Boundary
+from .experiments import ExperimentInput, Experiments
 from .session import Session
-from .workbench import Wire, Workbench
+from .workbench import ScenarioInput, Wire, Workbench
 
-
-class Mode(FrozenModel):
-    mode: Literal["protected", "unprotected", "benign"]
+STATIC_DIRECTORY = Path(__file__).resolve().parents[2] / "ui" / "dist"
 
 
 class DecisionInput(FrozenModel):
     decision: Literal["approve", "reject"]
+
+
+async def read_input[Model: FrozenModel](request: Request, model: type[Model]) -> Model:
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > 65536:
+            raise HTTPException(413, "Request body exceeds the size limit")
+        body.extend(chunk)
+    try:
+        return model.model_validate(parse_json(bytes(body)))
+    except ValueError as exc:
+        raise HTTPException(422, "Invalid request body") from exc
 
 
 def create_app(
@@ -37,19 +50,42 @@ def create_app(
     approval_token: str | None = None,
     *,
     observe_enforcement_ns: Callable[[int], None] | None = None,
+    _session: Session | None = None,
 ) -> FastAPI:
-    temporary = tempfile.TemporaryDirectory() if directory is None else None
+    temporary = (
+        tempfile.TemporaryDirectory()
+        if directory is None and _session is None
+        else None
+    )
     root = Path(temporary.name) if temporary else directory
-    assert root is not None
-    s = Session(root / uuid4().hex)
-    token = operator_token or os.environ.get("AEGIS_WORKBENCH_OPERATOR")
-    approval_secret = approval_token or os.environ.get("AEGIS_APPROVAL_OPERATOR")
+    if _session is None:
+        assert root is not None
+        s = Session(root / uuid4().hex)
+    else:
+        s = _session
+    experiments = (
+        Experiments(s.directory / "experiments", s.policy.source)
+        if _session is None
+        else None
+    )
+    token = (
+        (operator_token or os.environ.get("AEGIS_WORKBENCH_OPERATOR"))
+        if _session is None
+        else None
+    )
+    approval_secret = (
+        (approval_token or os.environ.get("AEGIS_APPROVAL_OPERATOR"))
+        if _session is None
+        else None
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         try:
             yield
         finally:
+            if experiments is not None:
+                await run_in_threadpool(experiments.close)
             s.ledger.close()
             if temporary:
                 temporary.cleanup()
@@ -125,10 +161,38 @@ def create_app(
         }
 
     @app.post("/api/scenarios/{number}/run", dependencies=protected)
-    async def scenario(number: int, body: Mode) -> JSONResponse:
-        if number not in (1, 2, 3):
+    async def scenario(number: int, request: Request) -> JSONResponse:
+        if number not in (1, 2, 3, 4):
             raise HTTPException(404)
-        return observed(await work.run(number, body.mode))
+        body = await read_input(request, ScenarioInput)
+        body.validate_scenario(number)
+        if body.experiment_id is not None:
+            if experiments is None:
+                raise HTTPException(404)
+            return observed(
+                await run_in_threadpool(
+                    experiments.run, body.experiment_id, number, body
+                )
+            )
+        return observed(await work.run(number, body.mode, body.custom_params))
+
+    @app.post("/api/experiments", dependencies=protected, status_code=201)
+    async def create_experiment(request: Request) -> dict[str, Json]:
+        if experiments is None:
+            raise HTTPException(404)
+        if not s.policy.valid:
+            raise HTTPException(503, "Baseline policy unavailable")
+        body = await read_input(request, ExperimentInput)
+        return await run_in_threadpool(experiments.create, body)
+
+    @app.delete(
+        "/api/experiments/{experiment_id}", dependencies=protected, status_code=204
+    )
+    async def delete_experiment(experiment_id: str) -> Response:
+        if experiments is None:
+            raise HTTPException(404)
+        await run_in_threadpool(experiments.delete, experiment_id)
+        return Response(status_code=204)
 
     @app.post("/api/wire/{operation}", dependencies=protected)
     async def wire(operation: str) -> JSONResponse:
@@ -198,11 +262,14 @@ def create_app(
 
     @app.get("/api/ledger/export/{session_id}", dependencies=protected)
     async def export(session_id: str) -> FileResponse:
-        if session_id != s.id:
-            raise HTTPException(404)
         target = s.directory / (uuid4().hex + ".json")
-        with s.lock:
-            s.ledger.export(target, exported_at=s.now())
+        if session_id == s.id:
+            with s.lock:
+                s.ledger.export(target, exported_at=s.now(), include_replay=True)
+        elif experiments is not None:
+            await run_in_threadpool(experiments.export, session_id, target)
+        else:
+            raise HTTPException(404)
         return FileResponse(
             target,
             filename="evidence.json",
@@ -210,4 +277,6 @@ def create_app(
             background=BackgroundTask(target.unlink, missing_ok=True),
         )
 
+    if _session is None and STATIC_DIRECTORY.is_dir():
+        app.mount("/", StaticFiles(directory=STATIC_DIRECTORY, html=True), name="ui")
     return app

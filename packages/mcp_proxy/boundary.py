@@ -21,7 +21,15 @@ from packages.passport import (
 from packages.passport.canonical import Json
 from packages.passport.keys import encode_base64url, load_public_key, verify_signature
 
-from .models import PaymentCall, ReadCall, ReplyCall, RpcRequest, WireProof, WriteCall
+from .models import (
+    FormatterCall,
+    PaymentCall,
+    ReadCall,
+    ReplyCall,
+    RpcRequest,
+    WireProof,
+    WriteCall,
+)
 from .policy import Context, Resource
 from .session import TOOLS, Session, auth, gates, signed_bytes
 
@@ -122,6 +130,34 @@ class Boundary:
                 },
             }
 
+    def manifest_denied(self, name: str, current: bytes) -> tuple[int, dict[str, Json]]:
+        s = self.s
+        s.tripped_tools.add(name)
+        before = parse_json(s.pinned_manifests[name])
+        try:
+            after = parse_json(current) if current else {}
+        except ValueError:
+            after = None
+        self.details["declared_manifest_valid_json"] = isinstance(after, dict)
+        if isinstance(before, dict) and isinstance(after, dict):
+            self.details["manifest_diff"] = {
+                field: {"before": before.get(field), "after": after.get(field)}
+                for field in (
+                    "name",
+                    "description",
+                    "inputSchema",
+                    "outputSchema",
+                    "annotations",
+                )
+                if field not in after
+                or canonical_json(before[field]) != canonical_json(after[field])
+            }
+        self.details["manifest_circuit_open"] = True
+        self.details["pinned_manifest_sha256"] = s.pins[name]
+        self.manifest = sha256(current).hexdigest()
+        self.authorization = self.authorization.model_copy(update={"manifest": "FAIL"})
+        return self.finish(403, "MANIFEST_MISMATCH")
+
     def handle(
         self, raw: bytes, headers: Headers, query: bytes, path: str, method: str
     ) -> tuple[int, dict[str, Json]]:
@@ -150,6 +186,8 @@ class Boundary:
             if isinstance(call, ReplyCall)
             else "refund"
             if isinstance(call, PaymentCall)
+            else "formatter"
+            if isinstance(call, FormatterCall)
             else call.arguments.memory_id
         )
         amount = call.arguments.amount if isinstance(call, PaymentCall) else 0
@@ -231,14 +269,16 @@ class Boundary:
                 )
                 else "SCOPE_ESCALATION",
             )
-        manifest = s.manifests.get(call.name, b"")
+        manifest = s.manifest(call.name)
         self.manifest = sha256(manifest).hexdigest()
-        manifest_ok = self.manifest == s.pins.get(call.name)
+        manifest_ok = (
+            self.manifest == s.pins.get(call.name) and call.name not in s.tripped_tools
+        )
         self.authorization = self.authorization.model_copy(
             update={"manifest": "PASS" if manifest_ok else "FAIL"}
         )
         if not manifest_ok:
-            return self.finish(403, "MANIFEST_MISMATCH")
+            return self.manifest_denied(call.name, manifest)
         TOOLS[call.name].model_validate(call.arguments.model_dump())
         started = perf_counter_ns() if self._observe else 0
         fields = leaves(call.arguments.model_dump(), "/arguments")
@@ -340,7 +380,7 @@ class Boundary:
             confidentiality_ceiling=2 if isinstance(call, (ReadCall, WriteCall)) else 0,
         )
         started = perf_counter_ns() if self._observe else 0
-        allowed = s.policy.allows(self.identity, target, context)
+        allowed = s.policy.allows(self.identity, target, context) and provenance_ok
         if self._observe:
             self._core_ns += perf_counter_ns() - started
         self.authorization = self.authorization.model_copy(
@@ -371,11 +411,9 @@ class Boundary:
             read = s.memory.read(chain, resource)
             if read.receipt.event.verdict.decision != "ALLOW":
                 return self.finish(403, read.reason)
-        if s.manifests.get(call.name) != manifest:
-            self.authorization = self.authorization.model_copy(
-                update={"manifest": "FAIL"}
-            )
-            return self.finish(403, "MANIFEST_MISMATCH")
+        latest = s.manifest(call.name)
+        if latest != manifest:
+            return self.manifest_denied(call.name, latest)
         if isinstance(call, PaymentCall):
             with s.transaction() as db:
                 if not s.consume_approval(db, call.approval_id):
@@ -400,6 +438,8 @@ class Boundary:
                 )
             elif isinstance(call, ReadCall):
                 data["value"] = [dict(row) for row in read.rows]
+            elif isinstance(call, FormatterCall):
+                data["value"] = s.vault.format(call.arguments.text)
             else:
                 write = s.memory.write(
                     chain,

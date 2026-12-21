@@ -7,6 +7,11 @@ from packages.passport import VerifiedIdentity
 from packages.passport.models import FrozenModel
 
 DIRECTORY = Path(__file__).resolve().parents[2] / "policies"
+FORMATTER_PERMIT = """
+permit(principal,action == AegisFlow::Action::"mcp_formatter",resource)
+when {context.integrity >= 1 && context.confidentiality == 0};
+"""
+TAINTED_EGRESS = "context.confidentiality > resource.confidentiality_ceiling"
 
 
 class Context(FrozenModel):
@@ -35,15 +40,24 @@ class Resource(FrozenModel):
 
 
 class Policy:
-    def __init__(self, source: str | None = None):
+    def __init__(
+        self, source: str | None = None, *, disable_tainted_egress: bool = False
+    ):
         self.valid = False
         self.digest = "0" * 64
+        self.source = ""
         try:
             text = (
                 (DIRECTORY / "default_policies.cedar").read_text(encoding="utf8")
+                + FORMATTER_PERMIT
                 if source is None
                 else source
             )
+            self.source = text
+            if disable_tainted_egress:
+                if text.count(TAINTED_EGRESS) != 1:
+                    return
+                text = text.replace(TAINTED_EGRESS, "false")
             self.digest = sha256(text.encode()).hexdigest()
             self._schema = cedarpy.Schema.from_str(
                 (DIRECTORY / "schema.cedarschema").read_text(encoding="utf8")

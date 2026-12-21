@@ -2,8 +2,15 @@
 
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
+from packages.passport.canonical import Json
 from packages.passport.models import (
     ID,
     Check,
@@ -69,8 +76,18 @@ class LedgerEvent(FrozenModel):
     verdict: Verdict
     related_event_id: ID | None
     detail_code: ID
+    timestamp_ms: Count | None = None
+    experiment_mode: Literal[True] | None = None
 
     _sorted_provenance = field_validator("provenance_ids")(sorted_ids)
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler: SerializerFunctionWrapHandler) -> dict[str, Json]:
+        fields: dict[str, Json] = handler(self)
+        for name in ("timestamp_ms", "experiment_mode"):
+            if fields.get(name) is None:
+                fields.pop(name, None)
+        return fields
 
     @model_validator(mode="after")
     def validate_verdict(self) -> Self:
@@ -86,6 +103,27 @@ class LedgerReceipt(FrozenModel):
     receipt_hash: Digest
     signer_key_id: ID
     signature: Signature
+
+
+def replay_step(event: LedgerEvent) -> dict[str, Json]:
+    checks = event.verdict.authorization
+    tags = [event.kind, event.verdict.decision]
+    if event.experiment_mode:
+        tags.append("EXPERIMENT")
+    return {
+        "timestamp_ms": event.timestamp_ms
+        if event.timestamp_ms is not None
+        else event.occurred_at * 1000,
+        "step": event.detail_code,
+        "tags": list(tags),
+        "event_ids": [event.event_id],
+        "export_readiness": {
+            "execution_trace": event.request_sha256 is not None,
+            "policy_decision": checks.policy_decision != "NOT_EVALUATED",
+            "cryptographic_receipt": True,
+            "ledger_verification": True,
+        },
+    }
 
 
 class CheckpointClaims(FrozenModel):
@@ -132,3 +170,4 @@ class EvidenceBundle(FrozenModel):
     checkpoint: SignedCheckpoint
     public_key: ExportPublicKey
     verification_report: VerificationReport
+    incident_replay: list[dict[str, Json]] | None = None
