@@ -72,7 +72,7 @@ def test_fresh_proof_cannot_rebind_approval(proxy):
             altered.body, altered.chain, proxy.session.wire(altered.body, altered.chain)
         )
     )
-    assert result["status"] == 401
+    assert result["status"] == 403
     assert result["verdict"]["authentication"]["wire_proof"] == "PASS"
     assert result["verdict"]["authorization"]["approval"] == "FAIL"
     assert result["dispatch_delta"] == 0
