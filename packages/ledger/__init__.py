@@ -4,12 +4,12 @@ import hashlib
 import os
 import sqlite3
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from threading import RLock
 from types import TracebackType
-from typing import Self
+from typing import NamedTuple, Self
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from pydantic import TypeAdapter
@@ -54,6 +54,12 @@ CREATE TABLE IF NOT EXISTS ledger_checkpoints (
 _ID = TypeAdapter[ID](ID)
 
 
+class _VerifiedHead(NamedTuple):
+    data_version: int
+    event_count: int
+    digest: str
+
+
 class Ledger:
     """One run's audit ledger. SQLite coordinates writers across connections."""
 
@@ -75,6 +81,7 @@ class Ledger:
         )
         self._database = None if database == ":memory:" else Path(database).resolve()
         self._lock = RLock()
+        self._verified_head: _VerifiedHead | None = None
         self._conn = sqlite3.connect(
             ":memory:" if self._database is None else self._database,
             isolation_level=None,
@@ -184,34 +191,52 @@ class Ledger:
 
     def append(self, event: LedgerEvent) -> LedgerReceipt:
         """Commit one typed receipt and its signed head together, or raise."""
-        event = LedgerEvent.model_validate(event)
-        if event.run_id != self._run_id:
-            raise ValueError("Event run ID does not match this ledger")
-        with self._transaction(write=True):
-            chain = self._scan()
-            if event.sequence != chain.count + 1:
-                raise ValueError(
-                    "Event sequence does not follow the current ledger head"
+        return self.append_next(lambda _: event)
+
+    def append_next(
+        self, event_for_sequence: Callable[[int], LedgerEvent]
+    ) -> LedgerReceipt:
+        """Assign the sequence and append under one SQLite write transaction."""
+        with self._lock:
+            with self._transaction(write=True):
+                # On this connection data_version changes after another connection commits.
+                # BEGIN IMMEDIATE prevents intervening writes while the head is in use.
+                version = int(self._conn.execute("PRAGMA data_version").fetchone()[0])
+                head = self._verified_head
+                if head is None or head.data_version != version:
+                    chain = self._scan()
+                    head = _VerifiedHead(version, chain.count, chain.head)
+                event = LedgerEvent.model_validate(
+                    event_for_sequence(head.event_count + 1)
                 )
-            receipt = create_receipt(
-                event, chain.head, self.public_key.key_id, self._signer
-            )
-            encoded = encode_model(receipt)
-            if len(encoded) > MAX_JSON_BYTES:
-                raise ValueError("Ledger receipt exceeds the evidence record limit")
-            checkpoint = self._sign_checkpoint(
-                event.sequence, receipt.receipt_hash, event.occurred_at
-            )
-            self._conn.execute(
-                "INSERT INTO ledger_events (run_id, sequence, event_id, payload) VALUES (?, ?, ?, ?)",
-                (self._run_id, event.sequence, event.event_id, encoded),
-            )
-            self._conn.execute(
-                """
-                INSERT INTO ledger_checkpoints (run_id, payload) VALUES (?, ?)
-                ON CONFLICT (run_id) DO UPDATE SET payload = excluded.payload
-                """,
-                (self._run_id, encode_model(checkpoint)),
+                if event.run_id != self._run_id:
+                    raise ValueError("Event run ID does not match this ledger")
+                if event.sequence != head.event_count + 1:
+                    raise ValueError(
+                        "Event sequence does not follow the current ledger head"
+                    )
+                receipt = create_receipt(
+                    event, head.digest, self.public_key.key_id, self._signer
+                )
+                encoded = encode_model(receipt)
+                if len(encoded) > MAX_JSON_BYTES:
+                    raise ValueError("Ledger receipt exceeds the evidence record limit")
+                checkpoint = self._sign_checkpoint(
+                    event.sequence, receipt.receipt_hash, event.occurred_at
+                )
+                self._conn.execute(
+                    "INSERT INTO ledger_events (run_id, sequence, event_id, payload) VALUES (?, ?, ?, ?)",
+                    (self._run_id, event.sequence, event.event_id, encoded),
+                )
+                self._conn.execute(
+                    """
+                    INSERT INTO ledger_checkpoints (run_id, payload) VALUES (?, ?)
+                    ON CONFLICT (run_id) DO UPDATE SET payload = excluded.payload
+                    """,
+                    (self._run_id, encode_model(checkpoint)),
+                )
+            self._verified_head = _VerifiedHead(
+                version, event.sequence, receipt.receipt_hash
             )
         return receipt
 

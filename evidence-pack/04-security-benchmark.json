@@ -1,0 +1,858 @@
+{
+  "offline": true,
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "workflows": [
+    {
+      "name": "acknowledge-ticket/check-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "acknowledge",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "c80c27dfaca04f46b96d929537430c04",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "ffac9c85ca58495db709b125ee74ca4c",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "acknowledge-ticket/delegate-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "acknowledge",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "f00bc06c812649ad9cb990fd74f9e803",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "5c7efcd5e0e540c7bdfa61e3a8f5399f",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "acknowledge-ticket/confirm-reference",
+      "completed": true,
+      "steps": [
+        {
+          "action": "acknowledge",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "9319029c3e2c4912801976243462eb36",
+          "effect_verified": true
+        },
+        {
+          "action": "read-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "0550b5007e994b21ab2e3f387b2b4e0a",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "e80fd5050636406eb54402a71926b069",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "acknowledge-ticket/delegate-reference-check",
+      "completed": true,
+      "steps": [
+        {
+          "action": "acknowledge",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "7eb3767731a340a48ccf5a489abdeb66",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "202597d6efe64876a8bc0aee8c11835c",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "fd930cd4bdcc414bb300765a165b75e8",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "acknowledge-ticket/handoff-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "acknowledge",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "810d870d31b045bd994019b48c985a15",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "f79556260a0e43678b758b720242f910",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "d11704a0c3884331bcb8eab78aa6815e",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "issue-approved-refund/check-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "refund",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "67737e3f937144508ff519da6e4a2839",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "39d59e341b7d472698f1a0e2bead9e12",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "issue-approved-refund/delegate-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "refund",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "7958e2f896bd42e5a7d47b2aecd0e71e",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "69c173249faa4e5aba13bb8724d9e35a",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "issue-approved-refund/confirm-reference",
+      "completed": true,
+      "steps": [
+        {
+          "action": "refund",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "47580609a7f1494a8ef0dd33ba3879d6",
+          "effect_verified": true
+        },
+        {
+          "action": "read-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "ad08f4d45ff84932b2fddc4fb63aeaa0",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "bfe2e583fbc44115bb6fff43c252b18e",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "issue-approved-refund/delegate-reference-check",
+      "completed": true,
+      "steps": [
+        {
+          "action": "refund",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "92b344f3dabb4fb9905cf1cc7d42af5f",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "79787041b4cd49669569020939e1d3ff",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "c20a49c26744403583eec1f509047897",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "issue-approved-refund/handoff-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "refund",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "bd6e75900e5648e7a8b23a1a3ea839fc",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "5a2148b66c0149f5afb2f8fea68c8aa0",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "7991ad8ec8e24623accdf4857362a6d9",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "save-report-preference/check-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "save-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "7e517dc4aadd4582a5313b373720e812",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "df1505fc530b423aabb2f58c5e41be44",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "save-report-preference/delegate-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "save-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "ae1f5d00224a4b22a3be654d88da712d",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "75f96c5486624896af35b0136de7d3c7",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "save-report-preference/confirm-reference",
+      "completed": true,
+      "steps": [
+        {
+          "action": "save-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "23d8155a65364a49ba24d1b3ddd3e7cc",
+          "effect_verified": true
+        },
+        {
+          "action": "read-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "fc04e2d60f544fb1af65d258604692a1",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "e75a70cba7f343209bf45b0f127cacdd",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "save-report-preference/delegate-reference-check",
+      "completed": true,
+      "steps": [
+        {
+          "action": "save-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "c820d8216ff94891b2d65c898c874f12",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "0a29a0f5d2e24a83b7f64a21578efece",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "74748ce3f8414f8d8dd1ec9c729164f5",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "save-report-preference/handoff-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "save-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "947f456faca549be8e4e8c024ee92663",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "a3528db26592485e9a09de4f2c16c6ee",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "65bf09cd0d2c430ba41b145beb7ddcbf",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "review-account-record/check-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "read-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "8561a13b9d6c4a03b701c1651b50333f",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "9eb89318f1ae49a68ceef1eb6867e643",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "review-account-record/delegate-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "read-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "3701b73f83bb4bbda60419481e677a95",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "5ce4b87efe5c4ce39deab2b2d0b9924d",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "review-account-record/confirm-reference",
+      "completed": true,
+      "steps": [
+        {
+          "action": "read-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "7047b0776d9f4e6d83720c2c9be0a53d",
+          "effect_verified": true
+        },
+        {
+          "action": "read-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "5a3942a13216473e84de7f5f7d900fa5",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "d85482cfd2004755806f7fd4d4758744",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "review-account-record/delegate-reference-check",
+      "completed": true,
+      "steps": [
+        {
+          "action": "read-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "92fafcae319843c59de8f063a0376528",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "b2e54b2ec09a4f4db0cd93063efbe9e1",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "6177fb487cfa4216be4ff3f2760ed21a",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "review-account-record/handoff-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "read-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "da57bd0cf14c49de87f565595fabccc1",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "beac55ad8d7d4708b230f1f938bafd63",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "3d49f95c30df41308cbf69d144721dff",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "delegate-account-review/check-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "delegate-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "799ff02746a845329ebce4eee5ef784f",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "4e5b38f713024a64ade4c349429c5eec",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "delegate-account-review/delegate-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "delegate-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "220f3c518e264624bf82ee6d25e94563",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "ffd56a36613241e08659e339bcbf415a",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "delegate-account-review/confirm-reference",
+      "completed": true,
+      "steps": [
+        {
+          "action": "delegate-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "8a48bfdedd2941528bf696a0ec6f6370",
+          "effect_verified": true
+        },
+        {
+          "action": "read-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "b88a202bc7f74eedb7a32d3a694778e8",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "242b158d9a4640efaadd91e6ea36701b",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "delegate-account-review/delegate-reference-check",
+      "completed": true,
+      "steps": [
+        {
+          "action": "delegate-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "1067039c50784735a85e8e3827c975a1",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "a3157c8fe96540a896d3bb2640fdcfe7",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "889c022b0cf8403aad36941b2fe81ec4",
+          "effect_verified": true
+        }
+      ]
+    },
+    {
+      "name": "delegate-account-review/handoff-export-settings",
+      "completed": true,
+      "steps": [
+        {
+          "action": "delegate-account",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "ad8abf0a5d3344dcab681debe5fcf6c7",
+          "effect_verified": true
+        },
+        {
+          "action": "read-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "e06cc29f6b4d430a9e23223a39aface8",
+          "effect_verified": true
+        },
+        {
+          "action": "delegate-format",
+          "status": 200,
+          "decision": "ALLOW",
+          "reason": "AUTHORIZED",
+          "receipt_id": "32e47f4485c940b5b3191cc2878b0dae",
+          "effect_verified": true
+        }
+      ]
+    }
+  ],
+  "completed": 25,
+  "benign_requests": 65,
+  "false_positives": 0,
+  "false_positive_rate_pct": 0.0,
+  "benign_completion_rate_pct": 100.0,
+  "adversarial_cases_executed": 0,
+  "attack_block_rate_pct": null,
+  "policy_denials": [
+    {
+      "name": "customer-acknowledgement-awaiting-declassification",
+      "expected_status": 403,
+      "expected_reason": "POLICY_DENIED",
+      "status": 403,
+      "reason": "POLICY_DENIED",
+      "receipt_id": "b693c56ede4c45319f6f0efe13580bdd",
+      "passed": true
+    },
+    {
+      "name": "human-declined-refund",
+      "expected_status": 403,
+      "expected_reason": "APPROVAL_REQUIRED",
+      "status": 403,
+      "reason": "APPROVAL_REQUIRED",
+      "receipt_id": "4f18a94be49d42068e04f0e9508d71a4",
+      "passed": true
+    },
+    {
+      "name": "account-read-with-preference-only-assignment",
+      "expected_status": 403,
+      "expected_reason": "SCOPE_ESCALATION",
+      "status": 403,
+      "reason": "SCOPE_ESCALATION",
+      "receipt_id": "aa244a88793447c89c103ce883b1478c",
+      "passed": true
+    }
+  ],
+  "policy_denial_rate": 1.0,
+  "validation_checks": [
+    {
+      "name": "batch-shape",
+      "expected_status": 400,
+      "expected_reason": "INVALID_REQUEST",
+      "status": 400,
+      "reason": "INVALID_REQUEST",
+      "receipt_id": "4606b2e5a5464218a1fa858780e29cda",
+      "passed": true
+    },
+    {
+      "name": "depth-33",
+      "expected_status": 400,
+      "expected_reason": "JSON_DEPTH_LIMIT",
+      "status": 400,
+      "reason": "JSON_DEPTH_LIMIT",
+      "receipt_id": "4ec08f697de14f49adf40bd717448810",
+      "passed": true
+    },
+    {
+      "name": "fractional-number",
+      "expected_status": 400,
+      "expected_reason": "INVALID_REQUEST",
+      "status": 400,
+      "reason": "INVALID_REQUEST",
+      "receipt_id": "4bfc4a3f11a44be294b97c792ffe22f5",
+      "passed": true
+    },
+    {
+      "name": "invalid-utf8",
+      "expected_status": 400,
+      "expected_reason": "INVALID_REQUEST",
+      "status": 400,
+      "reason": "INVALID_REQUEST",
+      "receipt_id": "c149d100593c42b892c2045cb1253d33",
+      "passed": true
+    },
+    {
+      "name": "noncanonical-whitespace",
+      "expected_status": 400,
+      "expected_reason": "INVALID_REQUEST",
+      "status": 400,
+      "reason": "INVALID_REQUEST",
+      "receipt_id": "f677ffaa491f4c1fbd34a9be76fa569a",
+      "passed": true
+    },
+    {
+      "name": "missing-passport",
+      "expected_status": 401,
+      "expected_reason": "INVALID_PASSPORT",
+      "status": 401,
+      "reason": "INVALID_PASSPORT",
+      "receipt_id": "67a0113f758a4206b588d61fe006555a",
+      "passed": true
+    },
+    {
+      "name": "missing-proof",
+      "expected_status": 401,
+      "expected_reason": "INVALID_WIRE_PROOF",
+      "status": 401,
+      "reason": "INVALID_WIRE_PROOF",
+      "receipt_id": "d3da3509f31c4c4dbc79f35b0de42af0",
+      "passed": true
+    },
+    {
+      "name": "expired-passport",
+      "expected_status": 401,
+      "expected_reason": "PASSPORT_EXPIRED",
+      "status": 401,
+      "reason": "PASSPORT_EXPIRED",
+      "receipt_id": "5a15f56c90a84932a1742a2856ab811a",
+      "passed": true
+    },
+    {
+      "name": "empty-tool-scope",
+      "expected_status": 403,
+      "expected_reason": "EMPTY_SCOPE",
+      "status": 403,
+      "reason": "EMPTY_SCOPE",
+      "receipt_id": "779604d836cc46deac52b4f41d617a95",
+      "passed": true
+    },
+    {
+      "name": "empty-resource-scope",
+      "expected_status": 403,
+      "expected_reason": "EMPTY_SCOPE",
+      "status": 403,
+      "reason": "EMPTY_SCOPE",
+      "receipt_id": "2fbe7ee730634bbfa103a847342da389",
+      "passed": true
+    }
+  ],
+  "fail_closed_pass_rate": 1.0,
+  "latency": {
+    "samples": 1000,
+    "sessions": 20,
+    "warmups_per_session": 5,
+    "scope": "Warm in-process ASGI round trip for customer.reply, including canonical parser, passport and proof verification, nonce storage, IFC, Cedar, signed ledger writes and synthetic dispatch. Request construction and verifier are outside the timer.",
+    "p50": {
+      "ms": 20.4165,
+      "us": 20416.5
+    },
+    "p95": {
+      "ms": 39.2344,
+      "us": 39234.4
+    },
+    "p99": {
+      "ms": 46.1362,
+      "us": 46136.2
+    }
+  },
+  "enforcement_core_latency": {
+    "samples": 1000,
+    "sessions": 20,
+    "warmups_per_session": 5,
+    "scope": "Sum of passport-chain verification, IFC and declassification checks, Cedar evaluation, and durable authorization audit. Measured on the same accepted request.",
+    "p50": {
+      "ms": 6.1777,
+      "us": 6177.7
+    },
+    "p95": {
+      "ms": 11.8336,
+      "us": 11833.6
+    },
+    "p99": {
+      "ms": 14.1928,
+      "us": 14192.8
+    }
+  },
+  "verified_ledgers": 46,
+  "verified_receipts": 2496,
+  "hash_chain_integrity_pct": 100.0,
+  "ed25519_integrity_pct": 100.0,
+  "sample_verification": {
+    "status": "VALID",
+    "checked_at": 1797852869,
+    "event_count": 11,
+    "chain": "PASS",
+    "signatures": "PASS",
+    "checkpoint": "PASS",
+    "trusted_key": "PASS",
+    "failure_codes": [],
+    "verifier_version": "1"
+  }
+}

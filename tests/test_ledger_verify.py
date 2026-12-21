@@ -4,6 +4,8 @@ import json
 import sqlite3
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 
 import pytest
 
@@ -182,3 +184,38 @@ def test_corrupt_prefix_cannot_be_extended(ledger, tmp_path):
         assert observer.execute("SELECT sequence FROM ledger_events").fetchall() == [
             (2,)
         ]
+
+
+def test_concurrent_append_allocates_sequence_and_revalidates_cross_connection(
+    ledger, tmp_path
+):
+    template = list(ledger.receipts())[-1].event
+    ready = Barrier(2, timeout=5)
+
+    def append(writer, name):
+        ready.wait()
+
+        def build(sequence):
+            fields = template.model_dump()
+            fields.update(event_id=name, sequence=sequence)
+            fields["verdict"]["ledger_receipt_id"] = name
+            return LedgerEvent.model_validate(fields)
+
+        return writer.append_next(build)
+
+    parallel_db = tmp_path / "parallel.sqlite"
+    signer = generate_signing_key()
+    with (
+        Ledger(parallel_db, "run", "issuer", signer) as first_writer,
+        Ledger(parallel_db, "run", "issuer", signer) as second_writer,
+        ThreadPoolExecutor(max_workers=2) as pool,
+    ):
+        first = pool.submit(append, first_writer, "concurrent-first")
+        second = pool.submit(append, second_writer, "concurrent-second")
+        receipts = sorted(
+            [first.result(timeout=10), second.result(timeout=10)],
+            key=lambda receipt: receipt.event.sequence,
+        )
+        assert [receipt.event.sequence for receipt in receipts] == [1, 2]
+        assert receipts[1].previous_hash == receipts[0].receipt_hash
+        assert first_writer.verify(checked_at=20).status == "VALID"

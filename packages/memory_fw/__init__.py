@@ -199,11 +199,8 @@ class MemoryFirewall:
                 approval="NOT_EVALUATED",
             ),
         )
-        sequence = (
-            self._ledger.checkpoint(created_at=self._clock()).claims.event_count + 1
-        )
-        return self._ledger.append(
-            LedgerEvent(
+        return self._ledger.append_next(
+            lambda sequence: LedgerEvent(
                 version=1,
                 event_id=event_id,
                 sequence=sequence,

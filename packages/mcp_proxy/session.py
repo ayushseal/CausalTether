@@ -266,6 +266,27 @@ class Session:
             db.execute("BEGIN IMMEDIATE")
             yield db
 
+    def consume_nonce(self, tenant_id: str, passport_id: str, nonce: str) -> bool:
+        try:
+            with self.transaction() as db:
+                db.execute(
+                    "INSERT INTO consumed_nonces VALUES (?,?,?)",
+                    (tenant_id, passport_id, nonce),
+                )
+        except sqlite3.IntegrityError:
+            return False
+        return True
+
+    @staticmethod
+    def consume_approval(db: sqlite3.Connection, approval_id: str | None) -> bool:
+        return (
+            db.execute(
+                "UPDATE approvals SET status='USED' WHERE id=? AND status='APPROVED'",
+                (approval_id,),
+            ).rowcount
+            == 1
+        )
+
     def chain(self, case: str = "") -> DelegationChain:
         now = self.now()
         root = PassportClaims(
@@ -356,34 +377,34 @@ class Session:
         related: str | None = None,
     ) -> LedgerEvent:
         event_id = uuid4().hex
-        event = LedgerEvent(
-            version=1,
-            event_id=event_id,
-            sequence=self.ledger.checkpoint(created_at=self.now()).claims.event_count
-            + 1,
-            run_id=self.id,
-            occurred_at=self.now(),
-            kind=kind,
-            request_sha256=digest,
-            tenant_id=identity.tenant_id if identity else None,
-            human_sub=identity.human_sub if identity else None,
-            agent_id=identity.agent_id if identity else None,
-            task_id=identity.task_id if identity else None,
-            passport_id=identity.passport_id if identity else None,
-            policy_sha256=self.policy.digest,
-            manifest_sha256=manifest,
-            provenance_ids=sorted(set(lineage or [])),
-            related_event_id=related,
-            detail_code=reason,
-            verdict=Verdict(
-                decision="ALLOW" if allowed else "DENY",
-                reason=reason,
-                ledger_receipt_id=event_id,
-                authentication=authentication,
-                authorization=authorization,
-            ),
-        )
-        return self.ledger.append(event).event
+        return self.ledger.append_next(
+            lambda sequence: LedgerEvent(
+                version=1,
+                event_id=event_id,
+                sequence=sequence,
+                run_id=self.id,
+                occurred_at=self.now(),
+                kind=kind,
+                request_sha256=digest,
+                tenant_id=identity.tenant_id if identity else None,
+                human_sub=identity.human_sub if identity else None,
+                agent_id=identity.agent_id if identity else None,
+                task_id=identity.task_id if identity else None,
+                passport_id=identity.passport_id if identity else None,
+                policy_sha256=self.policy.digest,
+                manifest_sha256=manifest,
+                provenance_ids=sorted(set(lineage or [])),
+                related_event_id=related,
+                detail_code=reason,
+                verdict=Verdict(
+                    decision="ALLOW" if allowed else "DENY",
+                    reason=reason,
+                    ledger_receipt_id=event_id,
+                    authentication=authentication,
+                    authorization=authorization,
+                ),
+            )
+        ).event
 
     def pending(self, body: bytes, chain: DelegationChain) -> str:
         rpc = RpcRequest.model_validate(parse_json(body, require_canonical=True))
