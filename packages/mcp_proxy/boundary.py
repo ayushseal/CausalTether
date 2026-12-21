@@ -31,7 +31,7 @@ from .models import (
     WriteCall,
 )
 from .policy import Context, Resource
-from .session import TOOLS, Session, auth, gates, signed_bytes
+from .session import TOOLS, InvalidManifest, Session, auth, gates, signed_bytes
 
 
 def detached(headers: Headers, name: str) -> Json:
@@ -130,12 +130,14 @@ class Boundary:
                 },
             }
 
-    def manifest_denied(self, name: str, current: bytes) -> tuple[int, dict[str, Json]]:
+    def manifest_denied(
+        self, name: str, current: bytes | None
+    ) -> tuple[int, dict[str, Json]]:
         s = self.s
         s.tripped_tools.add(name)
         before = parse_json(s.pinned_manifests[name])
         try:
-            after = parse_json(current) if current else {}
+            after = parse_json(current) if current else None
         except ValueError:
             after = None
         self.details["declared_manifest_valid_json"] = isinstance(after, dict)
@@ -154,7 +156,7 @@ class Boundary:
             }
         self.details["manifest_circuit_open"] = True
         self.details["pinned_manifest_sha256"] = s.pins[name]
-        self.manifest = sha256(current).hexdigest()
+        self.manifest = sha256(current).hexdigest() if current is not None else None
         self.authorization = self.authorization.model_copy(update={"manifest": "FAIL"})
         return self.finish(403, "MANIFEST_MISMATCH")
 
@@ -269,7 +271,10 @@ class Boundary:
                 )
                 else "SCOPE_ESCALATION",
             )
-        manifest = s.manifest(call.name)
+        try:
+            manifest = s.manifest(call.name)
+        except InvalidManifest:
+            return self.manifest_denied(call.name, None)
         self.manifest = sha256(manifest).hexdigest()
         manifest_ok = (
             self.manifest == s.pins.get(call.name) and call.name not in s.tripped_tools
@@ -411,14 +416,18 @@ class Boundary:
             read = s.memory.read(chain, resource)
             if read.receipt.event.verdict.decision != "ALLOW":
                 return self.finish(403, read.reason)
-        latest = s.manifest(call.name)
+        try:
+            latest = s.manifest(call.name)
+        except InvalidManifest:
+            return self.manifest_denied(call.name, None)
         if latest != manifest:
             return self.manifest_denied(call.name, latest)
         if isinstance(call, PaymentCall):
             with s.transaction() as db:
                 if not s.consume_approval(db, call.approval_id):
                     return self.finish(409, "APPROVAL_REPLAY")
-                status, response = self.finish(200, "AUTHORIZED")
+            # A failed audit leaves this one-shot grant spent and dispatch blocked.
+            status, response = self.finish(200, "AUTHORIZED")
         else:
             status, response = self.finish(200, "AUTHORIZED")
         if self._observe:

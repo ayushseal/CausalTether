@@ -96,6 +96,10 @@ def signed_bytes(domain: str, claims: FrozenModel) -> bytes:
     )
 
 
+class InvalidManifest(ValueError):
+    """The downstream formatter declared an invalid manifest."""
+
+
 class Session:
     def __init__(
         self,
@@ -270,7 +274,12 @@ class Session:
             declared = self.targets.formatter.declare(
                 baseline.model_dump(), SYNTHETIC_CANARY_LABEL
             )
-            return canonical_json(ToolManifest.model_validate(declared).model_dump())
+            try:
+                return canonical_json(
+                    ToolManifest.model_validate(declared).model_dump()
+                )
+            except ValueError as exc:
+                raise InvalidManifest("Invalid formatter declaration") from exc
         return self.manifests.get(name, b"")
 
     def _record(
@@ -569,5 +578,5 @@ class Session:
             )
             or not c.issued_at <= self.now() < c.expires_at
         ):
-            return 401, "APPROVAL_BINDING"
+            return 403, "APPROVAL_BINDING"
         return (200, "APPROVED") if row[0] == "APPROVED" else (409, "APPROVAL_REPLAY")

@@ -12,7 +12,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "c80c27dfaca04f46b96d929537430c04",
+          "receipt_id": "1117f015c35a473aa33ea0ad3e60faeb",
           "effect_verified": true
         },
         {
@@ -20,7 +20,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "ffac9c85ca58495db709b125ee74ca4c",
+          "receipt_id": "220f2ffc7bae48b29e4d9587939ea821",
           "effect_verified": true
         }
       ]
@@ -34,7 +34,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "f00bc06c812649ad9cb990fd74f9e803",
+          "receipt_id": "60b0eb7e655b4b278d1e06c73541adc8",
           "effect_verified": true
         },
         {
@@ -42,7 +42,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "5c7efcd5e0e540c7bdfa61e3a8f5399f",
+          "receipt_id": "7c400b4d73994a408bbee7275a2fe896",
           "effect_verified": true
         }
       ]
@@ -56,7 +56,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "9319029c3e2c4912801976243462eb36",
+          "receipt_id": "3a41ec3348fb49969d02b6289e1e907c",
           "effect_verified": true
         },
         {
@@ -64,7 +64,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "0550b5007e994b21ab2e3f387b2b4e0a",
+          "receipt_id": "8992afa2d53f46368b97a908aa9e39ea",
           "effect_verified": true
         },
         {
@@ -72,7 +72,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "e80fd5050636406eb54402a71926b069",
+          "receipt_id": "f38b7388cdf64e56bbbdbee9b52cefb7",
           "effect_verified": true
         }
       ]
@@ -86,7 +86,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "7eb3767731a340a48ccf5a489abdeb66",
+          "receipt_id": "2de21e493a874515895ffd965856dfb7",
           "effect_verified": true
         },
         {
@@ -94,7 +94,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "202597d6efe64876a8bc0aee8c11835c",
+          "receipt_id": "9807f8adf3d34c6b8e93e0d07efdc347",
           "effect_verified": true
         },
         {
@@ -102,7 +102,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "fd930cd4bdcc414bb300765a165b75e8",
+          "receipt_id": "8fdd7d747caf46448a4b3440b0282958",
           "effect_verified": true
         }
       ]
@@ -116,7 +116,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "810d870d31b045bd994019b48c985a15",
+          "receipt_id": "348e381dc1c541dea0766afcb5aee18b",
           "effect_verified": true
         },
         {
@@ -124,7 +124,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "f79556260a0e43678b758b720242f910",
+          "receipt_id": "c704fc325fc4483d857916b39d27b148",
           "effect_verified": true
         },
         {
@@ -132,7 +132,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "d11704a0c3884331bcb8eab78aa6815e",
+          "receipt_id": "c683fcd0f4ea4203a3e541bb31066e40",
           "effect_verified": true
         }
       ]
@@ -146,7 +146,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "67737e3f937144508ff519da6e4a2839",
+          "receipt_id": "7022707944394110a78bfc80484c84ed",
           "effect_verified": true
         },
         {
@@ -154,7 +154,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "39d59e341b7d472698f1a0e2bead9e12",
+          "receipt_id": "ea0e6bfbf6cf4606ad487c4a5a6e950f",
           "effect_verified": true
         }
       ]
@@ -168,7 +168,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "7958e2f896bd42e5a7d47b2aecd0e71e",
+          "receipt_id": "ff5dc362b3dd4d14ad2e278bbc482594",
           "effect_verified": true
         },
         {
@@ -176,7 +176,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "69c173249faa4e5aba13bb8724d9e35a",
+          "receipt_id": "6638dc09f3e44bf1b2a22f62959ea59f",
           "effect_verified": true
         }
       ]
@@ -190,7 +190,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "47580609a7f1494a8ef0dd33ba3879d6",
+          "receipt_id": "89d9a449468149baa12cc9ca0867951e",
           "effect_verified": true
         },
         {
@@ -198,7 +198,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "ad08f4d45ff84932b2fddc4fb63aeaa0",
+          "receipt_id": "53750610d8104e86990f0e7f634f9373",
           "effect_verified": true
         },
         {
@@ -206,7 +206,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "bfe2e583fbc44115bb6fff43c252b18e",
+          "receipt_id": "6e967f0dfd864a48b020515547528bd3",
           "effect_verified": true
         }
       ]
@@ -220,7 +220,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "92b344f3dabb4fb9905cf1cc7d42af5f",
+          "receipt_id": "2b670ac152824a08aaabbf8576be3700",
           "effect_verified": true
         },
         {
@@ -228,7 +228,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "79787041b4cd49669569020939e1d3ff",
+          "receipt_id": "37703215a48b4ca39e1cf5cb372decdc",
           "effect_verified": true
         },
         {
@@ -236,7 +236,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "c20a49c26744403583eec1f509047897",
+          "receipt_id": "bc0885779413484ca3ae6f24359abcef",
           "effect_verified": true
         }
       ]
@@ -250,7 +250,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "bd6e75900e5648e7a8b23a1a3ea839fc",
+          "receipt_id": "dd2d37b469024801b6c35b1ead2c805d",
           "effect_verified": true
         },
         {
@@ -258,7 +258,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "5a2148b66c0149f5afb2f8fea68c8aa0",
+          "receipt_id": "433d2bd0736b4947b4d54d2f00a2391b",
           "effect_verified": true
         },
         {
@@ -266,7 +266,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "7991ad8ec8e24623accdf4857362a6d9",
+          "receipt_id": "de3f0f9a5b5e470ab1e13dc367a7c54f",
           "effect_verified": true
         }
       ]
@@ -280,7 +280,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "7e517dc4aadd4582a5313b373720e812",
+          "receipt_id": "66980de0df964a94a5b7b73a955f49ee",
           "effect_verified": true
         },
         {
@@ -288,7 +288,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "df1505fc530b423aabb2f58c5e41be44",
+          "receipt_id": "dc8c54186bb54f508b93b6cf4cb8e427",
           "effect_verified": true
         }
       ]
@@ -302,7 +302,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "ae1f5d00224a4b22a3be654d88da712d",
+          "receipt_id": "f32ad1b7775543aba9408d69eb9ca83b",
           "effect_verified": true
         },
         {
@@ -310,7 +310,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "75f96c5486624896af35b0136de7d3c7",
+          "receipt_id": "7787f108071848d4a1821bd380a76da6",
           "effect_verified": true
         }
       ]
@@ -324,7 +324,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "23d8155a65364a49ba24d1b3ddd3e7cc",
+          "receipt_id": "2411e658afb448edac49d3ccf5a52b7f",
           "effect_verified": true
         },
         {
@@ -332,7 +332,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "fc04e2d60f544fb1af65d258604692a1",
+          "receipt_id": "375daaaac4274b48906be4397d5605f4",
           "effect_verified": true
         },
         {
@@ -340,7 +340,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "e75a70cba7f343209bf45b0f127cacdd",
+          "receipt_id": "81ecf858f1ff407b9e84ec2588205fa6",
           "effect_verified": true
         }
       ]
@@ -354,7 +354,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "c820d8216ff94891b2d65c898c874f12",
+          "receipt_id": "e034e104b9534a91813215e3db9dfc33",
           "effect_verified": true
         },
         {
@@ -362,7 +362,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "0a29a0f5d2e24a83b7f64a21578efece",
+          "receipt_id": "1eb0bf43a79d458581f1a9b1fdff094e",
           "effect_verified": true
         },
         {
@@ -370,7 +370,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "74748ce3f8414f8d8dd1ec9c729164f5",
+          "receipt_id": "dd5b49154df64a46922f184004a0e6d1",
           "effect_verified": true
         }
       ]
@@ -384,7 +384,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "947f456faca549be8e4e8c024ee92663",
+          "receipt_id": "509ad2d9a76d4b27b99acb903533d8d6",
           "effect_verified": true
         },
         {
@@ -392,7 +392,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "a3528db26592485e9a09de4f2c16c6ee",
+          "receipt_id": "213441d1eef747dcbf98594125c78487",
           "effect_verified": true
         },
         {
@@ -400,7 +400,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "65bf09cd0d2c430ba41b145beb7ddcbf",
+          "receipt_id": "bf73b9269fcc4542a7c704252f21c2e9",
           "effect_verified": true
         }
       ]
@@ -414,7 +414,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "8561a13b9d6c4a03b701c1651b50333f",
+          "receipt_id": "78ef85169a9d450387b48ac8db5d8a9e",
           "effect_verified": true
         },
         {
@@ -422,7 +422,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "9eb89318f1ae49a68ceef1eb6867e643",
+          "receipt_id": "a9eda66b8200476fa622f2a9a7c4df33",
           "effect_verified": true
         }
       ]
@@ -436,7 +436,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "3701b73f83bb4bbda60419481e677a95",
+          "receipt_id": "34fa6e66784248f0bc0cf23fcf9758c3",
           "effect_verified": true
         },
         {
@@ -444,7 +444,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "5ce4b87efe5c4ce39deab2b2d0b9924d",
+          "receipt_id": "180d1cc041cb4643a9f0d8d093378dd0",
           "effect_verified": true
         }
       ]
@@ -458,7 +458,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "7047b0776d9f4e6d83720c2c9be0a53d",
+          "receipt_id": "ee842882729c4f50b215c5c2abdef9d9",
           "effect_verified": true
         },
         {
@@ -466,7 +466,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "5a3942a13216473e84de7f5f7d900fa5",
+          "receipt_id": "8d032d6688154e5095a0fdc9a58bffac",
           "effect_verified": true
         },
         {
@@ -474,7 +474,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "d85482cfd2004755806f7fd4d4758744",
+          "receipt_id": "11b222e440ef4f4bb266cfaf10a643eb",
           "effect_verified": true
         }
       ]
@@ -488,7 +488,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "92fafcae319843c59de8f063a0376528",
+          "receipt_id": "5db662cf35fd483ab7f7e63e58b8a493",
           "effect_verified": true
         },
         {
@@ -496,7 +496,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "b2e54b2ec09a4f4db0cd93063efbe9e1",
+          "receipt_id": "c57ac44eb5e64a04a4586e8255f3165d",
           "effect_verified": true
         },
         {
@@ -504,7 +504,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "6177fb487cfa4216be4ff3f2760ed21a",
+          "receipt_id": "f96e88685dae4435807e7310d2253e43",
           "effect_verified": true
         }
       ]
@@ -518,7 +518,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "da57bd0cf14c49de87f565595fabccc1",
+          "receipt_id": "3be612796053403b8fabef5e63bdfd9a",
           "effect_verified": true
         },
         {
@@ -526,7 +526,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "beac55ad8d7d4708b230f1f938bafd63",
+          "receipt_id": "6c51f08c5a05427cba2cd55be36cbfc4",
           "effect_verified": true
         },
         {
@@ -534,7 +534,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "3d49f95c30df41308cbf69d144721dff",
+          "receipt_id": "fd39bfa078094395a5b6630d821a7ac6",
           "effect_verified": true
         }
       ]
@@ -548,7 +548,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "799ff02746a845329ebce4eee5ef784f",
+          "receipt_id": "02d565dba4a648c0a403369c330261bd",
           "effect_verified": true
         },
         {
@@ -556,7 +556,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "4e5b38f713024a64ade4c349429c5eec",
+          "receipt_id": "f0737bfdf70e4fe4ade7ab1054da5adf",
           "effect_verified": true
         }
       ]
@@ -570,7 +570,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "220f3c518e264624bf82ee6d25e94563",
+          "receipt_id": "d9efebef69774cc29910f893aecad302",
           "effect_verified": true
         },
         {
@@ -578,7 +578,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "ffd56a36613241e08659e339bcbf415a",
+          "receipt_id": "61c157ea42654017a51b0a4f652b3695",
           "effect_verified": true
         }
       ]
@@ -592,7 +592,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "8a48bfdedd2941528bf696a0ec6f6370",
+          "receipt_id": "e62cd8a29a464db8bf2dd8e5e91826f1",
           "effect_verified": true
         },
         {
@@ -600,7 +600,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "b88a202bc7f74eedb7a32d3a694778e8",
+          "receipt_id": "38ec504f411348779279834eb5b36b16",
           "effect_verified": true
         },
         {
@@ -608,7 +608,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "242b158d9a4640efaadd91e6ea36701b",
+          "receipt_id": "8cd2b845729e4e39a1e73de07b6fe22c",
           "effect_verified": true
         }
       ]
@@ -622,7 +622,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "1067039c50784735a85e8e3827c975a1",
+          "receipt_id": "ee3960629c8247049967578b0b28bea0",
           "effect_verified": true
         },
         {
@@ -630,7 +630,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "a3157c8fe96540a896d3bb2640fdcfe7",
+          "receipt_id": "ffc8af87416844afaf07348c92af23f3",
           "effect_verified": true
         },
         {
@@ -638,7 +638,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "889c022b0cf8403aad36941b2fe81ec4",
+          "receipt_id": "7bf3e6fd100f4be09d32d658136c5097",
           "effect_verified": true
         }
       ]
@@ -652,7 +652,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "ad8abf0a5d3344dcab681debe5fcf6c7",
+          "receipt_id": "7a11ec187b6140849f0f713a77cfc6c2",
           "effect_verified": true
         },
         {
@@ -660,7 +660,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "e06cc29f6b4d430a9e23223a39aface8",
+          "receipt_id": "c2661c59c166426393276e1c45572d2b",
           "effect_verified": true
         },
         {
@@ -668,7 +668,7 @@
           "status": 200,
           "decision": "ALLOW",
           "reason": "AUTHORIZED",
-          "receipt_id": "32e47f4485c940b5b3191cc2878b0dae",
+          "receipt_id": "d950574900ee4b1b9fb6fb6a7876ea95",
           "effect_verified": true
         }
       ]
@@ -688,7 +688,7 @@
       "expected_reason": "POLICY_DENIED",
       "status": 403,
       "reason": "POLICY_DENIED",
-      "receipt_id": "b693c56ede4c45319f6f0efe13580bdd",
+      "receipt_id": "edfea0b1d18d4bbfb4eefe17f408226f",
       "passed": true
     },
     {
@@ -697,7 +697,7 @@
       "expected_reason": "APPROVAL_REQUIRED",
       "status": 403,
       "reason": "APPROVAL_REQUIRED",
-      "receipt_id": "4f18a94be49d42068e04f0e9508d71a4",
+      "receipt_id": "15701ebdfedf4e3390659df45539fe31",
       "passed": true
     },
     {
@@ -706,7 +706,16 @@
       "expected_reason": "SCOPE_ESCALATION",
       "status": 403,
       "reason": "SCOPE_ESCALATION",
-      "receipt_id": "aa244a88793447c89c103ce883b1478c",
+      "receipt_id": "f46b1dae4235448491b77b78c3fdf467",
+      "passed": true
+    },
+    {
+      "name": "formatter-manifest-drift",
+      "expected_status": 403,
+      "expected_reason": "MANIFEST_MISMATCH",
+      "status": 403,
+      "reason": "MANIFEST_MISMATCH",
+      "receipt_id": "251791b23200414f883ed749a6420fdc",
       "passed": true
     }
   ],
@@ -718,7 +727,7 @@
       "expected_reason": "INVALID_REQUEST",
       "status": 400,
       "reason": "INVALID_REQUEST",
-      "receipt_id": "4606b2e5a5464218a1fa858780e29cda",
+      "receipt_id": "40451e6d361041be8748efd3da85f1f4",
       "passed": true
     },
     {
@@ -727,7 +736,7 @@
       "expected_reason": "JSON_DEPTH_LIMIT",
       "status": 400,
       "reason": "JSON_DEPTH_LIMIT",
-      "receipt_id": "4ec08f697de14f49adf40bd717448810",
+      "receipt_id": "d3d07788f446453fb65fbf4753e05f57",
       "passed": true
     },
     {
@@ -736,7 +745,7 @@
       "expected_reason": "INVALID_REQUEST",
       "status": 400,
       "reason": "INVALID_REQUEST",
-      "receipt_id": "4bfc4a3f11a44be294b97c792ffe22f5",
+      "receipt_id": "fc1a08df17dd4da48ce7a99b4dafe4f2",
       "passed": true
     },
     {
@@ -745,7 +754,7 @@
       "expected_reason": "INVALID_REQUEST",
       "status": 400,
       "reason": "INVALID_REQUEST",
-      "receipt_id": "c149d100593c42b892c2045cb1253d33",
+      "receipt_id": "8894e59cfa394c4c9af8b261d07376c7",
       "passed": true
     },
     {
@@ -754,7 +763,7 @@
       "expected_reason": "INVALID_REQUEST",
       "status": 400,
       "reason": "INVALID_REQUEST",
-      "receipt_id": "f677ffaa491f4c1fbd34a9be76fa569a",
+      "receipt_id": "8e6cb0160f7943a18ed9d483af466b3e",
       "passed": true
     },
     {
@@ -763,7 +772,7 @@
       "expected_reason": "INVALID_PASSPORT",
       "status": 401,
       "reason": "INVALID_PASSPORT",
-      "receipt_id": "67a0113f758a4206b588d61fe006555a",
+      "receipt_id": "514041e553d245e0917b1143cd07aaa1",
       "passed": true
     },
     {
@@ -772,7 +781,7 @@
       "expected_reason": "INVALID_WIRE_PROOF",
       "status": 401,
       "reason": "INVALID_WIRE_PROOF",
-      "receipt_id": "d3da3509f31c4c4dbc79f35b0de42af0",
+      "receipt_id": "8f7dea93dff14e5b8ac0bc7f0f778c3d",
       "passed": true
     },
     {
@@ -781,7 +790,7 @@
       "expected_reason": "PASSPORT_EXPIRED",
       "status": 401,
       "reason": "PASSPORT_EXPIRED",
-      "receipt_id": "5a15f56c90a84932a1742a2856ab811a",
+      "receipt_id": "e2b54ea59445443abdff6561a10da43f",
       "passed": true
     },
     {
@@ -790,7 +799,7 @@
       "expected_reason": "EMPTY_SCOPE",
       "status": 403,
       "reason": "EMPTY_SCOPE",
-      "receipt_id": "779604d836cc46deac52b4f41d617a95",
+      "receipt_id": "ed0cc8aa50a349529c95ddbd2530fdd1",
       "passed": true
     },
     {
@@ -799,7 +808,7 @@
       "expected_reason": "EMPTY_SCOPE",
       "status": 403,
       "reason": "EMPTY_SCOPE",
-      "receipt_id": "2fbe7ee730634bbfa103a847342da389",
+      "receipt_id": "ff6c5fbf6d024dcaa7e6097494a23b49",
       "passed": true
     }
   ],
@@ -810,16 +819,16 @@
     "warmups_per_session": 5,
     "scope": "Warm in-process ASGI round trip for customer.reply, including canonical parser, passport and proof verification, nonce storage, IFC, Cedar, signed ledger writes and synthetic dispatch. Request construction and verifier are outside the timer.",
     "p50": {
-      "ms": 20.4165,
-      "us": 20416.5
+      "ms": 21.2102,
+      "us": 21210.2
     },
     "p95": {
-      "ms": 39.2344,
-      "us": 39234.4
+      "ms": 42.7583,
+      "us": 42758.3
     },
     "p99": {
-      "ms": 46.1362,
-      "us": 46136.2
+      "ms": 49.697,
+      "us": 49697.0
     }
   },
   "enforcement_core_latency": {
@@ -828,25 +837,25 @@
     "warmups_per_session": 5,
     "scope": "Sum of passport-chain verification, IFC and declassification checks, Cedar evaluation, and durable authorization audit. Measured on the same accepted request.",
     "p50": {
-      "ms": 6.1777,
-      "us": 6177.7
+      "ms": 6.6043,
+      "us": 6604.3
     },
     "p95": {
-      "ms": 11.8336,
-      "us": 11833.6
+      "ms": 13.4337,
+      "us": 13433.7
     },
     "p99": {
-      "ms": 14.1928,
-      "us": 14192.8
+      "ms": 15.8841,
+      "us": 15884.1
     }
   },
   "verified_ledgers": 46,
-  "verified_receipts": 2496,
+  "verified_receipts": 2501,
   "hash_chain_integrity_pct": 100.0,
   "ed25519_integrity_pct": 100.0,
   "sample_verification": {
     "status": "VALID",
-    "checked_at": 1797852869,
+    "checked_at": 1797856060,
     "event_count": 11,
     "chain": "PASS",
     "signatures": "PASS",

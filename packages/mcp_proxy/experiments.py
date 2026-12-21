@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 TTL_SECONDS = 300
 WORKER_TIMEOUT = 15
 MAX_EXPERIMENTS = 2
+CLEANUP_RETRY_SECONDS = 1
 
 
 class ExperimentInput(FrozenModel):
@@ -47,15 +48,15 @@ def worker(
             policy_source=source,
             disable_tainted_egress=disabled,
         )
-        app = create_app(_session=session)
-        work = app.state.workbench
-        channel.send(
-            {
-                "session_id": session.id,
-                "ledger_public_key": session.ledger.public_key.model_dump(),
-            }
-        )
         try:
+            app = create_app(_session=session)
+            work = app.state.workbench
+            channel.send(
+                {
+                    "session_id": session.id,
+                    "ledger_public_key": session.ledger.public_key.model_dump(),
+                }
+            )
             while True:
                 operation, payload = channel.recv()
                 try:
@@ -72,12 +73,16 @@ def worker(
                             include_replay=True,
                         )
                         channel.send({})
+                    elif operation == "shutdown":
+                        return
                 except HTTPException as exc:
                     channel.send({"worker_error": exc.status_code})
         finally:
             session.ledger.close()
-    except EOFError:
-        pass
+    except (EOFError, BrokenPipeError, ConnectionResetError):
+        # When the supervisor disappears, its pipe closes even if its timers cannot run.
+        if directory.exists():
+            shutil.rmtree(directory)
     finally:
         channel.close()
 
@@ -91,6 +96,8 @@ class Experiment:
     timer: Timer
     deadline: float
     public: dict[str, Json]
+    closing: bool = False
+    stopped: bool = False
 
     def receive(self) -> dict[str, Json]:
         remaining = min(WORKER_TIMEOUT, self.deadline - time.monotonic())
@@ -100,12 +107,22 @@ class Experiment:
 
     def close(self) -> None:
         self.timer.cancel()
-        self.channel.close()
-        self.process.join(timeout=0.5)
-        if self.process.is_alive():
-            self.process.kill()
-            self.process.join(timeout=2)
-        self.process.close()
+        if not self.stopped:
+            if not self.channel.closed:
+                try:
+                    self.channel.send(("shutdown", None))
+                except OSError:
+                    pass
+                finally:
+                    self.channel.close()
+            self.process.join(timeout=0.5)
+            if self.process.is_alive():
+                self.process.kill()
+                self.process.join(timeout=2)
+                if self.process.is_alive():
+                    raise TimeoutError("Experiment worker still running")
+            self.process.close()
+            self.stopped = True
         if self.directory.exists():
             shutil.rmtree(self.directory)
 
@@ -149,12 +166,12 @@ class Experiments:
                 raise HTTPException(503, "Experiment worker unavailable") from exc
             finally:
                 child.close()
+            self.active[experiment_id] = experiment
             try:
                 experiment.public = experiment.receive()
             except (EOFError, OSError) as exc:
-                experiment.close()
+                self.expire(experiment_id)
                 raise HTTPException(503, "Experiment worker unavailable") from exc
-            self.active[experiment_id] = experiment
             timer.interval = max(0, experiment.deadline - time.monotonic())
             timer.start()
             return experiment.public | {
@@ -165,9 +182,20 @@ class Experiments:
 
     def expire(self, experiment_id: str) -> None:
         with self.lock:
-            experiment = self.active.pop(experiment_id, None)
+            experiment = self.active.get(experiment_id)
             if experiment:
-                experiment.close()
+                experiment.closing = True
+                try:
+                    experiment.close()
+                except OSError:
+                    retry = Timer(
+                        CLEANUP_RETRY_SECONDS, self.expire, args=(experiment_id,)
+                    )
+                    retry.daemon = True
+                    experiment.timer = retry
+                    retry.start()
+                else:
+                    del self.active[experiment_id]
 
     def delete(self, experiment_id: str) -> None:
         with self.lock:
@@ -183,6 +211,8 @@ class Experiments:
     def exchange(
         self, experiment: Experiment, operation: str, payload: object
     ) -> dict[str, Json]:
+        if experiment.closing:
+            raise HTTPException(404, "Experiment unavailable")
         if time.monotonic() >= experiment.deadline:
             self.expire(experiment.id)
             raise HTTPException(404, "Experiment unavailable")
@@ -210,7 +240,7 @@ class Experiments:
     def export(self, session_id: str, target: Path) -> None:
         with self.lock:
             for experiment in self.active.values():
-                if experiment.public["session_id"] == session_id:
+                if experiment.public.get("session_id") == session_id:
                     self.exchange(experiment, "export", None)
                     try:
                         shutil.copyfile(experiment.directory / "export.json", target)
