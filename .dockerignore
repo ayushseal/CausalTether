@@ -5,4 +5,12 @@
 !packages/**
 !policies/
 !policies/**
+!ui/
+!ui/**
+**/node_modules/
+**/dist/
 **/__pycache__/
+**/.env
+**/.env.*
+**/*.key
+**/*.pem

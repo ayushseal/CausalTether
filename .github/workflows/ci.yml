@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Regression checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          python - <<'PY'
+          import pathlib
+          import subprocess
+          import sys
+          import tomllib
+
+          config = tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))
+          dependencies = config["project"]["dependencies"] + config["dependency-groups"]["dev"]
+          subprocess.check_call([sys.executable, "-m", "pip", "install", *dependencies])
+          PY
+
+      - name: Lint
+        run: ruff check .
+      - name: Check formatting
+        run: ruff format --check .
+      - name: Type check
+        run: mypy --strict packages/
+      - name: Run tests
+        run: pytest -q --tb=short
+
+      - name: Verify committed receipt sample
+        run: |
+          sample=evidence-pack/05-verifiable-receipts
+          python -m packages.ledger.cli verify "$sample/evidence.json" \
+            --trusted-fingerprint "$(cat "$sample/trusted-fingerprint.txt")"
+
+      - name: Run offline benchmark
+        id: benchmark
+        run: |
+          python -m packages.eval_harness.cli bench --offline --output /tmp/benchmark.json \
+            --sample-dir "$(mktemp -d)"
+
+      - name: Upload benchmark report
+        if: ${{ !cancelled() && (steps.benchmark.outcome == 'success' || steps.benchmark.outcome == 'failure') }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: security-benchmark
+          path: /tmp/benchmark.json
+          retention-days: 7
+          if-no-files-found: error
+
+      - uses: actions/setup-node@v6
+        if: ${{ hashFiles('ui/package.json') != '' }}
+        with:
+          node-version: '24'
+
+      - name: Type check and build UI
+        if: ${{ hashFiles('ui/package.json') != '' }}
+        working-directory: ui
+        run: npm ci && npx tsc --noEmit && npm run build
