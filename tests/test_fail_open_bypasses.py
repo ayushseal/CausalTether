@@ -1,22 +1,6 @@
 """Acceptance oracles for fail-closed behavior at the local MCP boundary."""
 
-from typing import Any
-
 import pytest
-
-
-class BoundaryAdapterPending(Exception):
-    """The production HTTP boundary adapter is pending."""
-
-
-pytestmark = pytest.mark.xfail(
-    raises=BoundaryAdapterPending, strict=True, reason="MCP boundary adapter pending"
-)
-
-
-def _observe(case: str) -> dict[str, Any]:
-    """Future adapter: return actual response, receipt and mock observations."""
-    raise BoundaryAdapterPending(case)
 
 
 @pytest.mark.parametrize(
@@ -109,8 +93,10 @@ def _observe(case: str) -> dict[str, Any]:
         "tenant-argument",
     ],
 )
-def test_mcp_rejects_fail_open_conditions(case, status, reason, group, check, state):
-    result = _observe(case)
+def test_mcp_rejects_fail_open_conditions(
+    proxy, case, status, reason, group, check, state
+):
+    result = proxy.observe(case)
     verdict = result["verdict"]
     assert result["status"] == status
     assert verdict["decision"] == "DENY"

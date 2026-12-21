@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!pyproject.toml
+!packages/
+!packages/**
+!policies/
+!policies/**
+**/__pycache__/
