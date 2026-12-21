@@ -3,6 +3,15 @@ services:
     build: .
     ports:
       - "127.0.0.1:8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json, urllib.request; health = json.load(urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)); raise SystemExit(0 if health['policy_valid'] is True else 1)"
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
     environment:
       AEGIS_WORKBENCH_OPERATOR: ${AEGIS_WORKBENCH_OPERATOR:?Set a private operator token}
       AEGIS_APPROVAL_OPERATOR: ${AEGIS_APPROVAL_OPERATOR:?Set a separate private human approval token}
