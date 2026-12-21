@@ -1,0 +1,17 @@
+services:
+  workbench:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      AEGIS_WORKBENCH_OPERATOR: ${AEGIS_WORKBENCH_OPERATOR:?Set a private operator token}
+      AEGIS_APPROVAL_OPERATOR: ${AEGIS_APPROVAL_OPERATOR:?Set a separate private human approval token}
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    volumes:
+      - type: bind
+        source: ./policies
+        target: /app/policies
+        read_only: true
+

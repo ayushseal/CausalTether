@@ -1,0 +1,1 @@
+"""Local MCP execution boundary."""

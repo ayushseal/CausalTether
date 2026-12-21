@@ -5,6 +5,9 @@ requires-python = ">=3.12"
 dependencies = [
     "cryptography",
     "fastapi",
+    "uvicorn",
+    "cedarpy==4.12.2",
+    "httpx",
     "pydantic>=2,<3",
 ]
 
