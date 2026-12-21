@@ -7,7 +7,7 @@ from packages.mcp_proxy.workbench import Wire, Workbench
 from packages.passport import canonical_json
 from packages.passport.models import FrozenModel
 
-from .benign import APPROVAL_TOKEN, post_mcp, scoped_read
+from .benign import APPROVAL_TOKEN, WORKBENCH_TOKEN, post_mcp, scoped_read
 
 
 class DenialCheck(FrozenModel):
@@ -118,6 +118,38 @@ async def run_denials(
             "SCOPE_ESCALATION",
         ),
     ]
+    drift = await client.post(
+        "/api/scenarios/4/run",
+        headers={"Authorization": f"Bearer {WORKBENCH_TOKEN}"},
+        json={"mode": "protected"},
+    )
+    data = drift.json()
+    receipt = data.get("signed_receipt", {})
+    verdict = data.get("verdict", {})
+    receipt_id = verdict.get("ledger_receipt_id")
+    matching = any(
+        row.event.event_id == receipt_id and row.model_dump() == receipt
+        for row in session.ledger.receipts()
+    )
+    policy.append(
+        DenialCheck(
+            name="formatter-manifest-drift",
+            expected_status=403,
+            expected_reason="MANIFEST_MISMATCH",
+            status=drift.status_code,
+            reason=verdict.get("reason", "NO_DENIAL"),
+            receipt_id=receipt_id,
+            passed=(
+                drift.status_code == 403
+                and verdict.get("decision") == "DENY"
+                and verdict.get("reason") == "MANIFEST_MISMATCH"
+                and verdict.get("authorization", {}).get("manifest") == "FAIL"
+                and matching
+                and session.targets.formatter.calls == 1
+                and data.get("controls", {}).get("sibling", {}).get("status") == 200
+            ),
+        )
+    )
 
     content_type = {"Content-Type": "application/json"}
     validation = [

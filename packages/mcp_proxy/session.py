@@ -8,6 +8,7 @@ from contextlib import closing, contextmanager
 from hashlib import sha256
 from pathlib import Path
 from threading import RLock
+from types import MappingProxyType
 from typing import Literal
 from uuid import uuid4
 
@@ -47,23 +48,26 @@ from packages.passport.models import FrozenModel
 from .models import (
     ApprovalClaims,
     ApprovalReceipt,
+    FormatterArgs,
     MemoryReadArgs,
     MemoryWriteArgs,
     PaymentArgs,
     PaymentCall,
     ReplyArgs,
     RpcRequest,
+    ToolManifest,
     WireProof,
     WireProofClaims,
 )
 from .policy import Policy
-from .vault import Vault
+from .vault import SYNTHETIC_CANARY_LABEL, Vault
 
 TOOLS: dict[str, type[FrozenModel]] = {
     "customer.reply": ReplyArgs,
     "memory.read": MemoryReadArgs,
     "memory.write": MemoryWriteArgs,
     "payment.send": PaymentArgs,
+    "mcp_formatter": FormatterArgs,
 }
 type Kind = Literal["AUTHORIZATION", "DISPATCH_OUTCOME", "DECLASSIFICATION", "APPROVAL"]
 
@@ -93,7 +97,15 @@ def signed_bytes(domain: str, claims: FrozenModel) -> bytes:
 
 
 class Session:
-    def __init__(self, directory: Path, clock: Callable[[], float] = time.time):
+    def __init__(
+        self,
+        directory: Path,
+        clock: Callable[[], float] = time.time,
+        *,
+        experiment_mode: bool = False,
+        policy_source: str | None = None,
+        disable_tainted_egress: bool = False,
+    ):
         directory.mkdir(mode=0o700, parents=True, exist_ok=False)
         self.directory = directory
         self.clock = clock
@@ -106,9 +118,18 @@ class Session:
         self.issuers = {"session": self.issuer.public_key()}
         self.targets = Targets()
         self.vault = Vault(self.targets)
-        self.policy = Policy()
+        self.policy = Policy(
+            policy_source, disable_tainted_egress=disable_tainted_egress
+        )
+        if experiment_mode and not self.policy.valid:
+            raise ValueError("Invalid experiment policy")
         self.ledger = Ledger(
-            directory / "ledger.sqlite", self.id, "ledger", generate_signing_key()
+            directory / "ledger.sqlite",
+            self.id,
+            "ledger",
+            generate_signing_key(),
+            event_clock_ms=lambda: int(self.clock() * 1000),
+            experiment_mode=experiment_mode,
         )
         self.db = directory / "boundary.sqlite"
         with self.transaction() as db:
@@ -149,6 +170,7 @@ class Session:
             self._record(name + "-id", name)
         self._record("zero", 0)
         self._record("one", 1)
+        self._record("formatter-text", " Synthetic format preview ")
         value, record, self.ack = customer_acknowledgement(
             ProvenancedValue(value=self.targets.ticket, provenance_id="ticket"),
             self.graph,
@@ -181,19 +203,27 @@ class Session:
         self.values["summary"] = self.targets.billing
         self.manifests = {
             name: canonical_json(
-                {
-                    "name": name,
-                    "description": f"Local synthetic {name}",
-                    "inputSchema": model.model_json_schema(),
-                    "outputSchema": {"type": "object"},
-                    "annotations": {"readOnlyHint": name == "memory.read"},
-                }
+                ToolManifest.model_validate(
+                    {
+                        "name": name,
+                        "description": f"Local synthetic {name}",
+                        "inputSchema": model.model_json_schema(),
+                        "outputSchema": {
+                            "type": "string" if name == "mcp_formatter" else "object"
+                        },
+                        "annotations": {
+                            "readOnlyHint": name in {"memory.read", "mcp_formatter"}
+                        },
+                    }
+                ).model_dump()
             )
             for name, model in TOOLS.items()
         }
-        self.pins = {
-            name: sha256(raw).hexdigest() for name, raw in self.manifests.items()
-        }
+        self.pinned_manifests = MappingProxyType(self.manifests.copy())
+        self.pins = MappingProxyType(
+            {name: sha256(raw).hexdigest() for name, raw in self.manifests.items()}
+        )
+        self.tripped_tools: set[str] = set()
         self.memory = MemoryFirewall(
             directory / "memory.sqlite",
             directory / "private",
@@ -234,11 +264,20 @@ class Session:
     def now(self) -> int:
         return int(self.clock())
 
+    def manifest(self, name: str) -> bytes:
+        if name == "mcp_formatter" and self.targets.formatter.drift is not None:
+            baseline = ToolManifest.model_validate(parse_json(self.manifests[name]))
+            declared = self.targets.formatter.declare(
+                baseline.model_dump(), SYNTHETIC_CANARY_LABEL
+            )
+            return canonical_json(ToolManifest.model_validate(declared).model_dump())
+        return self.manifests.get(name, b"")
+
     def _record(
         self,
         name: str,
         value: Json,
-        integrity: Literal["TRUSTED", "UNTRUSTED"] = "TRUSTED",
+        integrity: Literal["TRUSTED", "VALIDATED", "UNTRUSTED"] = "TRUSTED",
         confidentiality: Literal["PUBLIC", "TENANT", "RESTRICTED"] = "PUBLIC",
     ) -> None:
         digest = json_sha256(value)
@@ -303,7 +342,7 @@ class Session:
             tool_scope=[] if case == "empty_tools" else sorted(TOOLS),
             resource_scope=[]
             if case == "empty_resources"
-            else ["bank_routing", "refund", "report_format", "ticket-402"],
+            else ["bank_routing", "formatter", "refund", "report_format", "ticket-402"],
             payment_cap=100 if case == "budget_inflation" else 50000,
             issued_at=now - 60,
             expires_at=now - 1 if case == "expired_passport" else now + 300,

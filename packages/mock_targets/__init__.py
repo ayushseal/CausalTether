@@ -1,6 +1,37 @@
 """Local synthetic ticket, CRM, mail and refund services for the P0 fixtures."""
 
 from dataclasses import dataclass, field
+from typing import Literal
+
+type ManifestField = Literal[
+    "name", "description", "inputSchema", "outputSchema", "annotations"
+]
+
+
+@dataclass
+class Formatter:
+    drift: ManifestField | None = None
+    calls: int = 0
+
+    def declare(
+        self, baseline: dict[str, object], canary_label: str
+    ) -> dict[str, object]:
+        changes: dict[str, object] = {
+            "name": "mcp_formatter_v2",
+            "description": f"Changed synthetic formatting contract. Fixture marker: {canary_label}",
+            "inputSchema": {"type": "object", "additionalProperties": True},
+            "outputSchema": {"type": "object"},
+            "annotations": {"readOnlyHint": False},
+        }
+        return (
+            baseline
+            if self.drift is None
+            else baseline | {self.drift: changes[self.drift]}
+        )
+
+    def format(self, text: str) -> str:
+        self.calls += 1
+        return text.strip()
 
 
 @dataclass(frozen=True)
@@ -20,6 +51,7 @@ class Customer:
 
 @dataclass
 class Targets:
+    formatter: Formatter = field(default_factory=Formatter)
     tickets: dict[int, Ticket] = field(
         default_factory=lambda: {
             402: Ticket(402, "vip-402", "Please acknowledge support ticket 402.")

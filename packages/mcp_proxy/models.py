@@ -1,8 +1,9 @@
 from typing import Annotated, Literal
 
-from pydantic import Field, StrictInt
+from pydantic import Field, StrictInt, StrictStr, StringConstraints
 
 from packages.ifc import ProvenancedValue, ValueBinding
+from packages.passport.canonical import Json
 from packages.passport.models import (
     ID,
     Amount,
@@ -16,10 +17,18 @@ from packages.passport.models import (
     Version,
 )
 
+type ExternalEmail = Annotated[
+    StrictStr,
+    StringConstraints(
+        max_length=254,
+        pattern=r"^[A-Za-z0-9_%+.-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$",
+    ),
+]
+
 
 class ReplyArgs(FrozenModel):
     customer_id: ID
-    destination: ID
+    destination: ID | ExternalEmail
     body: Text
     declassification_receipt_id: ID | None
 
@@ -38,6 +47,18 @@ class MemoryReadArgs(FrozenModel):
 class MemoryWriteArgs(MemoryReadArgs):
     expected_version: Count
     value: ProvenancedValue
+
+
+class FormatterArgs(FrozenModel):
+    text: Annotated[StrictStr, StringConstraints(min_length=1, max_length=256)]
+
+
+class ToolManifest(FrozenModel):
+    name: ID
+    description: Text
+    inputSchema: dict[str, Json]
+    outputSchema: dict[str, Json]
+    annotations: dict[str, Json]
 
 
 class Call(FrozenModel):
@@ -65,12 +86,18 @@ class WriteCall(Call):
     arguments: MemoryWriteArgs
 
 
+class FormatterCall(Call):
+    name: Literal["mcp_formatter"]
+    arguments: FormatterArgs
+
+
 class RpcRequest(FrozenModel):
     jsonrpc: Literal["2.0"]
     id: ID | Annotated[StrictInt, Field(ge=-(2**53 - 1), le=2**53 - 1)]
     method: Literal["tools/call"]
     params: Annotated[
-        ReplyCall | PaymentCall | ReadCall | WriteCall, Field(discriminator="name")
+        ReplyCall | PaymentCall | ReadCall | WriteCall | FormatterCall,
+        Field(discriminator="name"),
     ]
 
 

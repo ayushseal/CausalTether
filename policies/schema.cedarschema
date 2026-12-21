@@ -1,7 +1,7 @@
 namespace AegisFlow {
 entity Agent {tenant_id:String,human_sub:String,task_id:String,passport_id:String,tools:Set<String>,resources:Set<String>,payment_cap:Long};
 entity Resource {tenant_id:String,task_id:String,resource_id:String,customer_id:String,destination:String,confidentiality_ceiling:Long};
-action "customer.reply","payment.send","memory.read","memory.write" appliesTo {
+action "customer.reply","payment.send","memory.read","memory.write","mcp_formatter" appliesTo {
  principal:[Agent], resource:[Resource], context:{
  tool:String,scope_ok:Bool,provenance_ok:Bool,manifest_ok:Bool,approval_required:Bool,approval_ok:Bool,
  integrity:Long,confidentiality:Long,declassification_ok:Bool,customer_id:String,destination:String,amount:Long,policy_version:String

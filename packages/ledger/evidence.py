@@ -8,7 +8,13 @@ from typing import BinaryIO, Literal
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from packages.passport.canonical import MAX_DEPTH, MAX_JSON_BYTES, Json, parse_json
+from packages.passport.canonical import (
+    MAX_DEPTH,
+    MAX_JSON_BYTES,
+    Json,
+    canonical_json,
+    parse_json,
+)
 from packages.passport.keys import decode_base64url, load_public_key, verify_signature
 from packages.passport.models import ID, Digest, Epoch, FrozenModel, PublicKey
 
@@ -19,7 +25,13 @@ from .integrity import (
     make_report,
     validation_error,
 )
-from .models import ExportPublicKey, LedgerReceipt, SignedCheckpoint, VerificationReport
+from .models import (
+    ExportPublicKey,
+    LedgerReceipt,
+    SignedCheckpoint,
+    VerificationReport,
+    replay_step,
+)
 
 
 class _Trailer(FrozenModel):
@@ -85,7 +97,7 @@ class _Reader:
             elif byte in (b"{", b"["):
                 depth += 1
                 # The bundle root and the receipts array are outside this record.
-                if depth > MAX_DEPTH - (2 if path.startswith("$.events[") else 1):
+                if depth > MAX_DEPTH - (2 if "[" in path else 1):
                     raise EvidenceError("structure", "JSON_DEPTH", path)
             elif byte in (b"}", b"]"):
                 depth -= 1
@@ -102,23 +114,35 @@ class _Reader:
         self._expect(b',"events":[', "$.events")
         return checkpoint
 
-    def events(self) -> Iterator[tuple[str, bytes]]:
+    def records(self, array: str) -> Iterator[tuple[str, bytes]]:
         index = 0
         if self._peek() == b"]":
             self.source.read(1)
             return
         while True:
-            path = f"$.events[{index}]"
+            path = f"$.{array}[{index}]"
             yield path, self._record(path)
             if self._peek() == b"]":
                 self.source.read(1)
                 return
-            self._expect(b",", "$.events")
+            self._expect(b",", f"$.{array}")
             index += 1
 
-    def trailer(self) -> _Trailer:
+    def trailer(self) -> tuple[_Trailer, bytes | None]:
         fields: dict[str, Json] = {}
+        replay_digest = None
         for name in _Trailer.model_fields:
+            if name == "public_key":
+                offset = self.source.tell()
+                tag = b',"incident_replay":['
+                if self.source.read(len(tag)) == tag:
+                    replay = hashlib.sha256()
+                    for path, raw in self.records("incident_replay"):
+                        _parse_record(raw, path)
+                        replay.update(raw + b"\n")
+                    replay_digest = replay.digest()
+                else:
+                    self.source.seek(offset)
             self._expect(b',"' + name.encode("ascii") + b'":', f"$.{name}")
             fields[name] = self._value(f"$.{name}")
         self._expect(b"}", "$")
@@ -126,7 +150,7 @@ class _Reader:
             raise EvidenceError(
                 "structure", "TRAILING_BYTES", "$", f"byte {self.source.tell() - 1}"
             )
-        return _validate(_Trailer, fields, "$")
+        return _validate(_Trailer, fields, "$"), replay_digest
 
 
 def _parse_record(raw: bytes, path: str) -> Json:
@@ -176,9 +200,10 @@ def verify_evidence(
         with path.open("rb") as source:
             reader = _Reader(source)
             reader.begin()
-            for _ in reader.events():
+            for _ in reader.records("events"):
                 pass
-            first_key = reader.trailer().public_key
+            first_trailer, first_replay = reader.trailer()
+            first_key = first_trailer.public_key
             raw_key = decode_base64url(first_key.public_key, 32)
             fingerprint = hashlib.sha256(raw_key).hexdigest()
             if first_key.fingerprint_sha256 != fingerprint:
@@ -221,12 +246,19 @@ def verify_evidence(
                 raise EvidenceError(
                     "trusted_key", "SIGNER_MISMATCH", "$.public_key.key_id"
                 )
-            for event_path, raw in reader.events():
+            expected_replay = hashlib.sha256() if first_replay is not None else None
+            for event_path, raw in reader.records("events"):
                 receipt = parse_receipt(raw, event_path)
                 if chain is None:
                     chain = Chain(run_id or receipt.event.run_id, first_key.key_id, key)
                 chain.add(receipt, raw)
-            trailer = reader.trailer()
+                if expected_replay is not None:
+                    expected_replay.update(
+                        canonical_json(replay_step(receipt.event)) + b"\n"
+                    )
+            trailer, replay = reader.trailer()
+            if replay != (expected_replay.digest() if expected_replay else None):
+                raise EvidenceError("structure", "REPLAY_MISMATCH", "$.incident_replay")
             if first_key != trailer.public_key:
                 raise EvidenceError("trusted_key", "INCONSISTENT_KEY", "$.public_key")
             if chain is None:
