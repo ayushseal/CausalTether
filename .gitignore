@@ -37,3 +37,7 @@ htmlcov/
 Thumbs.db
 .vscode/
 .idea/
+
+# Frontend dependencies & build artifacts
+ui/node_modules/
+ui/dist/

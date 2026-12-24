@@ -1,0 +1,180 @@
+/* Hallmark · console: graphite · shape: boundary-core · hero: stage · nav: minimal · footer: compact · genre: modern-minimal */
+/* critique: Unified dark graphite ground with smoked-glass panels, extruded beveled 3D boundary plates pivoting through five distinct scroll stages, and semantic amber/emerald/crimson readouts. */
+/* waive 47b: Standard console rounded control badges replace any custom notch clip-path. */
+@import "./styles/tokens.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    overflow-x: clip;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-color: var(--color-rule-2) var(--color-paper-3);
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--tracking-display);
+    color: var(--color-ink);
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    min-width: 0;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp,
+  .font-mono {
+    font-family: var(--font-outlier);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  :where(a, button:not(:disabled)):active {
+    transform: translateY(1px);
+  }
+}
+
+.ambient-ground {
+  background-color: var(--color-paper);
+  background-image: var(--ambient-backdrop);
+  background-attachment: fixed;
+}
+
+.glass-panel {
+  background-color: var(--color-glass);
+  border: 1px solid var(--color-glass-edge);
+  box-shadow: var(--color-glass-highlight), var(--shadow-card);
+  backdrop-filter: blur(22px) saturate(135%);
+}
+
+.glass-well {
+  background-color: var(--color-glass-well);
+  border: 1px solid var(--color-glass-edge);
+  box-shadow: var(--color-glass-highlight);
+  backdrop-filter: blur(16px) saturate(125%);
+}
+
+.glass-nav {
+  background-color: var(--color-glass-nav);
+  border-bottom: 1px solid var(--color-glass-edge);
+  box-shadow: var(--color-glass-highlight);
+  backdrop-filter: blur(22px) saturate(135%);
+}
+
+.watermark-fade {
+  mask-image: var(--watermark-mask);
+}
+
+.hazard-stripes {
+  background-image: var(--hazard-stripe);
+}
+
+.btn-nowrap {
+  white-space: nowrap;
+}
+
+.dot-grid-canvas {
+  background-color: var(--color-glass-well);
+  background-image: var(--console-dot-grid);
+  background-size: 18px 18px;
+}
+
+.glass-modal-overlay {
+  background-color: var(--console-modal-backdrop);
+  backdrop-filter: blur(10px);
+}
+
+.js .reveal-section:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.reveal-section {
+  opacity: 1;
+  transition:
+    opacity var(--dur-reveal) var(--ease-console),
+    transform var(--dur-reveal) var(--ease-console);
+}
+
+@keyframes tetherFlow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-tether-flow {
+  animation: tetherFlow 1.1s linear infinite;
+}
+
+.core-stage {
+  perspective: 1250px;
+}
+
+.core-assembly {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.core-plate {
+  transform-style: preserve-3d;
+  transition:
+    transform 420ms var(--ease-console),
+    border-color 220ms var(--ease-console),
+    box-shadow 320ms var(--ease-console),
+    opacity 320ms var(--ease-console);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js .reveal-section:not(.is-visible),
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-tether-flow {
+    animation: none;
+  }
+  .core-assembly,
+  .core-plate {
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
