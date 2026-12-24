@@ -1,0 +1,164 @@
+/* Hallmark · console: graphite · shape: boundary-core · hero: stage · nav: minimal · footer: compact · genre: modern-minimal */
+/* critique: Smoked-obsidian glass panels with frosted specular rims over directional amber/cool light pools, extruded 3D boundary plates without bottom captions, and guided first-time operator onboarding. */
+:root {
+  --color-paper: oklch(13% 0.008 250);
+  --color-paper-2: oklch(18% 0.011 250);
+  --color-paper-3: oklch(10% 0.007 250);
+  --color-ink: oklch(96% 0.005 250);
+  --color-ink-2: oklch(86% 0.008 250);
+  --color-muted: oklch(72% 0.01 250);
+  --color-rule: oklch(30% 0.014 250);
+  --color-rule-2: oklch(44% 0.016 250);
+
+  /* High-clarity hero watermark & intensified smoked-glassmorphism tokens */
+  --color-watermark: oklch(97% 0.018 82 / 0.44);
+  --color-glass: oklch(19% 0.012 250 / 0.44);
+  --color-glass-well: oklch(11% 0.009 250 / 0.56);
+  --color-glass-nav: oklch(12% 0.009 250 / 0.72);
+  --color-glass-edge: oklch(96% 0.005 250 / 0.18);
+  --color-glass-highlight: inset 0 1px 0 oklch(98% 0.005 250 / 0.18),
+    inset 0 0 28px oklch(96% 0.005 250 / 0.03);
+
+  --color-accent: oklch(83% 0.165 80);
+  --color-gold-bright: oklch(91% 0.14 85);
+  --color-accent-ink: oklch(16% 0.04 75);
+  --color-accent-soft: oklch(30% 0.07 78 / 0.56);
+  --color-accent-line: oklch(83% 0.165 80 / 0.64);
+  --color-accent-rim: oklch(68% 0.155 76);
+  --color-accent-glow: oklch(80% 0.165 79 / 0.3);
+  --color-focus: oklch(83% 0.165 80);
+
+  --color-cool: oklch(77% 0.12 245);
+  --color-cool-soft: oklch(28% 0.055 245 / 0.52);
+  --color-cool-line: oklch(77% 0.12 245 / 0.54);
+  --color-cool-glow: oklch(72% 0.12 245 / 0.18);
+
+  --color-ok: oklch(76% 0.15 150);
+  --color-ok-soft: oklch(24% 0.04 150 / 0.52);
+  --color-ok-line: oklch(76% 0.15 150 / 0.54);
+
+  --color-bad: oklch(69% 0.18 25);
+  --color-bad-soft: oklch(25% 0.045 25 / 0.58);
+  --color-bad-line: oklch(69% 0.18 25 / 0.58);
+
+  --font-display: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-condensed: "Barlow Condensed", "Host Grotesk", ui-sans-serif, sans-serif;
+  --font-body: var(--font-display);
+  --font-outlier: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --radius-card: 14px;
+  --radius-pill: 8px;
+  --rule-hair: 1px;
+  --shadow-card: 0 22px 52px oklch(4% 0.005 250 / 0.56);
+  --tracking-display: -0.03em;
+  --display-weight: 500;
+  --ease-console: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 160ms;
+  --dur-reveal: 520ms;
+  --hazard-stripe: repeating-linear-gradient(
+    -45deg,
+    oklch(69% 0.18 25 / 0.24),
+    oklch(69% 0.18 25 / 0.24) 10px,
+    var(--color-paper-3) 10px,
+    var(--color-paper-3) 20px
+  );
+  --ambient-backdrop: radial-gradient(
+      ellipse 58% 46% at 76% 18%,
+      var(--color-accent-glow),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 44% 38% at 24% 82%,
+      oklch(80% 0.16 79 / 0.14),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 52% 44% at 14% 78%,
+      var(--color-cool-glow),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 38% 32% at 52% 48%,
+      oklch(76% 0.15 150 / 0.06),
+      transparent 72%
+    );
+  --core-spotlight: radial-gradient(
+    circle closest-side at 50% 50%,
+    oklch(83% 0.165 80 / 0.44) 0%,
+    oklch(77% 0.15 76 / 0.2) 46%,
+    oklch(72% 0.12 245 / 0.07) 72%,
+    transparent 100%
+  );
+  --core-plate-frost: linear-gradient(
+    135deg,
+    oklch(95% 0.01 80 / 0.18) 0%,
+    oklch(24% 0.012 250 / 0.54) 55%,
+    oklch(16% 0.012 250 / 0.74) 100%
+  );
+  --core-plate-amber: linear-gradient(
+    135deg,
+    oklch(89% 0.16 84) 0%,
+    oklch(76% 0.175 76) 52%,
+    oklch(60% 0.155 68) 100%
+  );
+  --core-plate-obsidian: linear-gradient(
+    135deg,
+    oklch(23% 0.016 250 / 0.9) 0%,
+    oklch(13% 0.009 250 / 0.96) 100%
+  );
+  --core-plate-ledger: linear-gradient(
+    135deg,
+    oklch(21% 0.028 155 / 0.88) 0%,
+    oklch(12% 0.012 240 / 0.96) 100%
+  );
+  --core-shadow: 0 28px 58px oklch(4% 0.005 250 / 0.78),
+    0 0 38px oklch(82% 0.165 79 / 0.24);
+  --core-amber-shadow: 0 26px 56px oklch(4% 0.005 250 / 0.72),
+    0 0 46px oklch(83% 0.165 80 / 0.34);
+  --watermark-mask: linear-gradient(
+    to bottom,
+    oklch(0% 0 0 / 1) 0%,
+    oklch(0% 0 0 / 0.92) 78%,
+    oklch(0% 0 0 / 0.35) 100%
+  );
+  --hero-vignette: radial-gradient(
+    ellipse closest-side at 50% 52%,
+    oklch(5% 0.004 250 / 0.78) 0%,
+    oklch(5% 0.004 250 / 0.44) 58%,
+    transparent 100%
+  );
+  --visor-vignette: radial-gradient(
+    ellipse closest-side at 50% 54%,
+    oklch(5% 0.004 250 / 0.8) 0%,
+    oklch(5% 0.004 250 / 0.45) 60%,
+    transparent 100%
+  );
+  --color-stage-ground: oklch(5% 0.004 250);
+  --stage-mask: radial-gradient(
+    ellipse 96% 94% at 50% 48%,
+    oklch(0% 0 0 / 1) 66%,
+    transparent 100%
+  );
+  --stage-visor-mask: linear-gradient(
+    to bottom,
+    oklch(0% 0 0 / 1) 0%,
+    oklch(0% 0 0 / 0.9) 34%,
+    transparent 62%
+  );
+  --watermark-split-mask: linear-gradient(
+    to right,
+    oklch(0% 0 0 / 0.9) 0%,
+    oklch(0% 0 0 / 0.75) 34%,
+    transparent 42%,
+    transparent 58%,
+    oklch(0% 0 0 / 0.75) 66%,
+    oklch(0% 0 0 / 0.9) 100%
+  );
+  --console-dot-grid: radial-gradient(
+    oklch(96% 0.005 250 / 0.14) 1px,
+    transparent 1px
+  );
+  --console-modal-backdrop: oklch(7% 0.006 250 / 0.8);
+  --console-node-glow-ok: drop-shadow(0 0 8px oklch(76% 0.15 150 / 0.45));
+  --console-node-glow-bad: drop-shadow(0 0 8px oklch(69% 0.18 25 / 0.5));
+  --console-node-glow-accent: drop-shadow(0 0 8px oklch(83% 0.165 80 / 0.45));
+}
