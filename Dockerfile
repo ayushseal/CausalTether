@@ -26,7 +26,8 @@ ENV PATH="/opt/venv/bin:${PATH}" \
 COPY --from=dependencies /opt/venv /opt/venv
 COPY --from=frontend /out/ ./
 COPY packages/ packages/
-COPY --chown=0:0 --chmod=0444 policies/default_policies.cedar policies/schema.cedarschema policies/
+COPY --chown=0:0 policies/default_policies.cedar policies/schema.cedarschema policies/
+RUN chmod 0555 /app/policies && chmod 0444 /app/policies/default_policies.cedar /app/policies/schema.cedarschema
 USER 65534:65534
 EXPOSE 8000
 CMD ["sh", "-c", "exec python -m uvicorn packages.mcp_proxy.app:create_app --factory --host 0.0.0.0 --port \"${PORT:-8000}\" --workers 1"]
